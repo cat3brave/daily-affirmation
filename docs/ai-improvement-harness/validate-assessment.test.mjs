@@ -17,6 +17,25 @@ test("未確認を明示した既存テンプレートを受け入れる", () =>
   assert.deepEqual(validateAssessment(template, rubric), []);
 });
 
+test("完成記録ではテンプレートのプレースホルダーを検出する", () => {
+  const errors = validateAssessment(template, rubric, { final: true });
+
+  assert.ok(errors.some((error) => error.includes("baseCommit")));
+  assert.ok(errors.some((error) => error.includes("headCommit")));
+  assert.ok(errors.some((error) => error.includes("evaluatedAt")));
+  assert.ok(errors.some((error) => error.includes("scope")));
+});
+
+test("完成記録の実際のcommit・日付・対象を受け入れる", () => {
+  const assessment = copyTemplate();
+  assessment.baseCommit = "1c5c1f7c9713dd8dcbf36cc4fa2ecf4a7d7885d5";
+  assessment.headCommit = "abcdef1234567890abcdef1234567890abcdef12";
+  assessment.evaluatedAt = "2026-11-29";
+  assessment.scope = "評価JSON完成記録のプレースホルダー検出";
+
+  assert.deepEqual(validateAssessment(assessment, rubric, { final: true }), []);
+});
+
 test("根拠と確信度がある評価済みの軸を受け入れる", () => {
   const assessment = copyTemplate();
   assessment.dimensions.operability = {
@@ -108,4 +127,14 @@ test("評価メタデータと改善候補の不完全な記録を検出する",
   assert.ok(errors.some((error) => error.includes("findings[0].dimension")));
   assert.ok(errors.some((error) => error.includes("findings[0].impact")));
   assert.ok(errors.some((error) => error.includes("findings[0].evidence")));
+});
+
+test("存在しない暦日を検出する", () => {
+  const assessment = copyTemplate();
+  assessment.evaluatedAt = "2026-02-30";
+
+  assert.ok(validateAssessment(assessment, rubric).some((error) => error.includes("evaluatedAt")));
+
+  assessment.evaluatedAt = "2026-13-01";
+  assert.ok(validateAssessment(assessment, rubric).some((error) => error.includes("evaluatedAt")));
 });

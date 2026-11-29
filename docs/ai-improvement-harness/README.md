@@ -62,7 +62,13 @@ Copy-Item docs/ai-improvement-harness/assessment-template.json docs/ai-improveme
 node docs/ai-improvement-harness/validate-assessment.mjs docs/ai-improvement-harness/my-assessment.json
 ```
 
-この検証はJSONの構造と記録条件だけを確認する。証拠の内容が正しいこと、必須ゲートが成功したこと、マージ可能であることは認定しない。`fail` や `unknown` を含む評価票も、未確認を正確に記録した有効な評価票として受け入れる。
+完成記録として提出する前は `--final` を付け、テンプレートのcommit・日付・評価対象が残っていないことも確認する。
+
+```sh
+node docs/ai-improvement-harness/validate-assessment.mjs --final docs/ai-improvement-harness/my-assessment.json
+```
+
+通常モードは記入途中のテンプレートも受け入れ、`--final` は完成記録のプレースホルダーだけを追加検出する。どちらもJSONの構造と記録条件だけを確認し、証拠の内容が正しいこと、必須ゲートが成功したこと、マージ可能であることは認定しない。`fail` や `unknown` を含む評価票も、未確認を正確に記録した有効な評価票として受け入れる。
 
 ### 手順3：検証結果を分類する
 
