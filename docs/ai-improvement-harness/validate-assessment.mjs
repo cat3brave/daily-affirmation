@@ -18,7 +18,13 @@ function hasEvidence(evidence) {
   );
 }
 
-export function validateAssessment(assessment, rubric) {
+function isIsoDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+export function validateAssessment(assessment, rubric, { final = false } = {}) {
   const errors = [];
 
   if (!isRecord(assessment)) {
@@ -41,9 +47,9 @@ export function validateAssessment(assessment, rubric) {
   if (
     typeof assessment.evaluatedAt !== "string" ||
     (assessment.evaluatedAt !== "YYYY-MM-DD" &&
-      !/^\d{4}-\d{2}-\d{2}$/.test(assessment.evaluatedAt))
+      !isIsoDate(assessment.evaluatedAt))
   ) {
-    errors.push("evaluatedAt: YYYY-MM-DD形式にしてください");
+    errors.push("evaluatedAt: 実在する日付をYYYY-MM-DD形式で指定してください");
   }
   if (
     typeof assessment.assessmentVersion === "string" &&
@@ -51,6 +57,20 @@ export function validateAssessment(assessment, rubric) {
     assessment.assessmentVersion !== rubric.version
   ) {
     errors.push("assessmentVersion: rubric.versionと一致させてください");
+  }
+
+  if (final) {
+    for (const field of ["baseCommit", "headCommit"]) {
+      if (typeof assessment[field] !== "string" || !/^[0-9a-f]{7,40}$/i.test(assessment[field])) {
+        errors.push(`${field}: 完成記録では実際のcommit SHAを指定してください`);
+      }
+    }
+    if (assessment.evaluatedAt === "YYYY-MM-DD") {
+      errors.push("evaluatedAt: 完成記録では実際の評価日を指定してください");
+    }
+    if (assessment.scope === "評価する画面・主要タスク・変更内容を記入") {
+      errors.push("scope: 完成記録では実際の評価対象を指定してください");
+    }
   }
 
   if (!isRecord(assessment.dimensions)) {
@@ -174,13 +194,15 @@ async function readJson(path, label) {
 }
 
 async function main() {
-  const assessmentPath = process.argv[2];
-  const rubricPath =
-    process.argv[3] ?? fileURLToPath(new URL("./rubric.json", import.meta.url));
+  const args = process.argv.slice(2);
+  const final = args.includes("--final");
+  const paths = args.filter((arg) => arg !== "--final");
+  const assessmentPath = paths[0];
+  const rubricPath = paths[1] ?? fileURLToPath(new URL("./rubric.json", import.meta.url));
 
-  if (!assessmentPath) {
+  if (!assessmentPath || paths.length > 2) {
     console.error(
-      "使い方: node docs/ai-improvement-harness/validate-assessment.mjs <assessment.json> [rubric.json]",
+      "使い方: node docs/ai-improvement-harness/validate-assessment.mjs [--final] <assessment.json> [rubric.json]",
     );
     process.exitCode = 2;
     return;
@@ -188,7 +210,7 @@ async function main() {
 
   const assessment = await readJson(assessmentPath, "評価JSON");
   const rubric = await readJson(rubricPath, "rubric");
-  const errors = validateAssessment(assessment, rubric);
+  const errors = validateAssessment(assessment, rubric, { final });
 
   if (errors.length > 0) {
     console.error(`評価JSONに${errors.length}件の不整合があります:`);
