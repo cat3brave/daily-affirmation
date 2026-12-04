@@ -1,6 +1,34 @@
-import { expect, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 import { captureWork, expectWorkControl, expectWorkCopy } from "./workLayout";
+
+async function restartContrast(button: Locator) {
+  return button.evaluate(async el => {
+    const style = getComputedStyle(el);
+    // Flush hover styling, then sample the settled transition.
+    void style.backgroundColor;
+    await Promise.all(el.getAnimations().map(animation => animation.finished));
+    const context = document.createElement("canvas").getContext("2d")!;
+    function luminance(color: string) {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      const [r, g, b, alpha] = context.getImageData(0, 0, 1, 1).data;
+      if (alpha !== 255) throw new Error("Expected opaque restart button colors");
+      const linear = [r, g, b].map(channel => {
+        const value = channel / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    }
+    const foreground = luminance(style.color);
+    const background = luminance(style.backgroundColor);
+    return {
+      color: style.color, background: style.backgroundColor,
+      ratio: (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05),
+    };
+  });
+}
 
 export async function checkBreathingRestart(page: Page, info?: TestInfo) {
   await page.getByRole("tab", { name: /ワーク/ }).click();
@@ -82,7 +110,17 @@ export async function checkBreathingRestart(page: Page, info?: TestInfo) {
   await expectWorkCopy(card);
   await expectWorkControl(page, restart);
   await captureWork(page, info, "breathing-completed");
+  await page.mouse.move(0, 0);
+  expect(await restart.evaluate(el => el.matches(":hover"))).toBe(false);
+  const normal = await restartContrast(restart);
+  await restart.hover();
+  expect(await restart.evaluate(el => el.matches(":hover"))).toBe(true);
+  const hovered = await restartContrast(restart);
+  const measurement = JSON.stringify({ normal, hovered });
+  await info?.attach("restart-contrast", { body: measurement, contentType: "application/json" });
+  expect(Math.min(normal.ratio, hovered.ratio), measurement).toBeGreaterThanOrEqual(4.5);
   await restart.focus();
+  await expect(restart).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(status).toHaveText("鼻から深く吸って...");
   await expect(card.getByText("1 / 3回目")).toBeVisible();
