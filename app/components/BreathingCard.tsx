@@ -144,7 +144,7 @@ export default function BreathingCard({ headingRef }: { headingRef?: Ref<HTMLHea
         <button
           type="button"
           onClick={startBreathing}
-          className="bg-green-400 hover:bg-green-500 text-white max-w-full scroll-mb-36 px-4 py-2 rounded-full font-bold transition-colors shadow-sm text-sm"
+          className="bg-green-700 hover:bg-green-800 text-white max-w-full scroll-mb-36 px-4 py-2 rounded-full font-bold transition-colors shadow-sm text-sm"
         >
           もう一度おこなう
         </button>
