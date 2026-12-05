@@ -68,6 +68,33 @@ test("根拠なしの自己採点とpassを検出する", () => {
   assert.ok(errors.some((error) => error.includes("gates.verification")));
 });
 
+test("未確認・未実行だけを根拠にした自己採点とpassを検出する", () => {
+  const assessment = copyTemplate();
+  assessment.dimensions.operability = {
+    score: 3,
+    confidence: "medium",
+    evidence: ["未確認", "blocked"],
+    note: "",
+  };
+  assessment.gates.verification = {
+    status: "pass",
+    evidence: ["unknown", "not-run"],
+  };
+
+  const errors = validateAssessment(assessment, rubric);
+
+  assert.ok(
+    errors.some((error) =>
+      error.includes("dimensions.operability: scoreを付ける場合は未確認・未実行だけでないevidence"),
+    ),
+  );
+  assert.ok(
+    errors.some((error) =>
+      error.includes("gates.verification: passには未確認・未実行だけでないevidence"),
+    ),
+  );
+});
+
 test("未確認スコアと確信度の矛盾を検出する", () => {
   const assessment = copyTemplate();
   assessment.dimensions.readability.confidence = "high";

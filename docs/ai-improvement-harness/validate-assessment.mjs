@@ -5,6 +5,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const CONFIDENCE_VALUES = new Set(["high", "medium", "low", "unknown"]);
 const GATE_STATUS_VALUES = new Set(["pass", "fail", "unknown"]);
+const NON_CONFIRMING_EVIDENCE =
+  /^(?:未確認|未実行|不明|unknown|blocked|not[- ]?run)(?:です)?[。.]*$/i;
 
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -15,6 +17,13 @@ function hasEvidence(evidence) {
     Array.isArray(evidence) &&
     evidence.length > 0 &&
     evidence.every((item) => typeof item === "string" && item.trim().length > 0)
+  );
+}
+
+function hasConfirmedEvidence(evidence) {
+  return (
+    hasEvidence(evidence) &&
+    evidence.some((item) => !NON_CONFIRMING_EVIDENCE.test(item.trim()))
   );
 }
 
@@ -110,8 +119,10 @@ export function validateAssessment(assessment, rubric, { final = false } = {}) {
       if (dimension.confidence === "unknown") {
         errors.push(`${path}: scoreを付ける場合はconfidenceをunknown以外にしてください`);
       }
-      if (!hasEvidence(dimension.evidence)) {
-        errors.push(`${path}: scoreを付ける場合は空でないevidenceが必要です`);
+      if (!hasConfirmedEvidence(dimension.evidence)) {
+        errors.push(
+          `${path}: scoreを付ける場合は未確認・未実行だけでないevidenceが必要です`,
+        );
       }
     }
   }
@@ -137,8 +148,10 @@ export function validateAssessment(assessment, rubric, { final = false } = {}) {
     if (!Array.isArray(gate.evidence)) {
       errors.push(`${path}.evidence: 文字列配列にしてください`);
     }
-    if (gate.status === "pass" && !hasEvidence(gate.evidence)) {
-      errors.push(`${path}: passには空でないevidenceが必要です`);
+    if (gate.status === "pass" && !hasConfirmedEvidence(gate.evidence)) {
+      errors.push(
+        `${path}: passには未確認・未実行だけでないevidenceが必要です`,
+      );
     }
   }
 

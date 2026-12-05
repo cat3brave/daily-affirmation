@@ -6,7 +6,7 @@
 
 - 10項目の評価軸をAIに共有し、問題・根拠・優先順位を整理できる。
 - 評価JSONに、未確認を合格扱いせず記録できる。
-- 評価JSONの構造、根拠なしの採点・pass、rubricとの項目ずれをローカルで検出できる。
+- 評価JSONの構造、根拠なしまたは未確認・未実行だけの採点・pass、rubricとの項目ずれをローカルで検出できる。
 - 検証の成功・失敗・環境停止・未実行を同じ実行記録で区別できる。
 - Enter操作とIME変換がある入力欄で、意図しない実行と入力消失を固定ケースで評価できる。
 - リリース前の7つの必須ゲートを同じ形式で確認できる。
@@ -56,7 +56,7 @@ Copy-Item docs/ai-improvement-harness/assessment-template.json docs/ai-improveme
 - 7ゲートの `fail` または `unknown` が一つでもあれば、完了・マージ可能とは扱わない。
 - 評価対象の実装と評価基準の変更は同じPRに混ぜない。
 
-入力後、次のコマンドで固定rubricとの項目ずれ、scoreとconfidenceの矛盾、根拠なしの採点・passを確認する。
+入力後、次のコマンドで固定rubricとの項目ずれ、scoreとconfidenceの矛盾、根拠なしまたは `未確認`・`未実行`・`unknown`・`blocked`・`not-run` だけの採点・passを確認する。
 
 ```sh
 node docs/ai-improvement-harness/validate-assessment.mjs docs/ai-improvement-harness/my-assessment.json
