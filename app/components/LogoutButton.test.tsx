@@ -239,7 +239,7 @@ describe("LogoutButton", () => {
     render(<LogoutButton userId="current-user" />);
     fireEvent.click(screen.getByRole("button"));
     await screen.findByRole("button", { name: "👋 ログアウト" });
-    expect(logoutMocks.push).toHaveBeenCalledWith("/login");
+    expect(logoutMocks.push).toHaveBeenCalledWith("/login?logoutCleanupIncomplete=1");
     expect(consoleError).not.toHaveBeenCalled();
   });
 
