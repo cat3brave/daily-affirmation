@@ -8,7 +8,9 @@ describe("PrivacyPage", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("プライバシーとデータ");
     expect(screen.getByText(/ToDoの本文、完了状態/)).toBeInTheDocument();
     expect(screen.getByText(/localStorageへ、ユーザー別/)).toHaveTextContent("未保存の下書き");
-    expect(screen.getByText(/ログアウトが成功した後/)).toHaveTextContent("現在のユーザー");
+    expect(screen.getByText(/ログアウトが成功した後/)).toHaveTextContent("現在のユーザーのキャッシュと下書きだけ");
+    expect(screen.getByText(/ログアウトが成功した後/)).toHaveTextContent("このブラウザーにデータが残ることがあります");
+    expect(screen.getByText(/ログアウト後、ブラウザー内のデータを消去できなかった場合/)).toHaveTextContent("ログイン画面");
     expect(screen.getByText(/アファメーション生成にGemini API/)).toHaveTextContent("機微な情報は翻訳欄へ入力しない");
     expect(screen.getByText(/AIを使う運用時に/)).toHaveTextContent("定型文で運用している間は、用意した言葉を表示します。");
     expect(screen.getByText("現在、画面からデータを書き出す操作は利用できません。")).toBeInTheDocument();
