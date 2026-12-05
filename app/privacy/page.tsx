@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           <h2 id="browser-data" className="text-xl font-bold text-sky-900">このブラウザーに保存するデータ</h2>
           <p className="mt-3 leading-7">
             localStorageへ、ユーザー別のお気に入り表示用キャッシュと「3つのよかったこと」の未保存の下書きを保存します。
-            ログアウトが成功した後は、現在のユーザーのこの端末内データだけを消去し、別ユーザーのデータは消去しません。
+            ログアウトが成功した後、消去の対象になるのは現在のユーザーのキャッシュと下書きだけです。消去できなかった場合、このブラウザーにデータが残ることがあります。
           </p>
         </section>
 
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
           <ul className="mt-3 list-disc space-y-2 pl-6 leading-7">
             <li>ダッシュボードで、保存したお気に入り・よかったこと・花の記録を表示できます。</li>
             <li>画面に削除操作があるお気に入りと「3つのよかったこと」は削除できます。</li>
-            <li>ログアウトすると、成功後に現在のユーザーのlocalStorageデータを消去します。</li>
+            <li>ログアウト後、ブラウザー内のデータを消去できなかった場合は、ログイン画面にその旨を表示します。</li>
             <li>現在、画面からデータを書き出す操作は利用できません。</li>
           </ul>
         </section>
