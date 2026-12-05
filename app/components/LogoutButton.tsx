@@ -58,8 +58,8 @@ export default function LogoutButton({ userId }: { userId: string }) {
         return;
       }
 
-      removeUserLocalData(userId);
-      router.push("/login"); // ログアウトしたらログイン画面へ戻す
+      const removed = removeUserLocalData(userId);
+      router.push(removed ? "/login" : "/login?logoutCleanupIncomplete=1");
       router.refresh(); // 画面の情報を最新にリフレッシュ
     } catch {
       if (!current()) return;

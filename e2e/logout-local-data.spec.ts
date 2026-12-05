@@ -67,3 +67,23 @@ test("下書き確認をキャンセルすると通信せずdashboardと全デ�
   expect(logoutRequests).toBe(0);
   expect(await readUserLocalData(page)).toEqual([currentFavorite, currentDraft, otherFavorite, otherDraft]);
 });
+
+test("お気に入りの消去に失敗した場合は下書きの消去を続け、ログイン画面で案内する", async ({ page }) => {
+  await loginAfterFavoriteSync(page);
+  await seedUserLocalData(page);
+  await page.evaluate((favoriteKey) => {
+    const removeItem = Storage.prototype.removeItem;
+    Storage.prototype.removeItem = function (key: string) {
+      if (this === localStorage && key === favoriteKey) throw new DOMException("Unavailable", "SecurityError");
+      return removeItem.call(this, key);
+    };
+  }, currentFavoriteKey);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "👋 ログアウト", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/login\?logoutCleanupIncomplete=1$/);
+  await expect(page.getByRole("status")).toHaveText(
+    "ログアウトしました。このブラウザーに一部の保存データが残っている可能性があります。",
+  );
+  expect(await readUserLocalData(page)).toEqual([currentFavorite, null, otherFavorite, otherDraft]);
+});

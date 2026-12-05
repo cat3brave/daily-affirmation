@@ -18,6 +18,15 @@ const subscribeToInitialLocation = () => () => {};
 const clientLocation = () => window.location.search;
 const serverLocation = () => "";
 
+function getLoginNotice(search: string) {
+  const params = new URLSearchParams(search);
+  if (params.get("accountDeleted") === "1") return "アカウントの削除が完了しました。";
+  if (params.get("logoutCleanupIncomplete") === "1") {
+    return "ログアウトしました。このブラウザーに一部の保存データが残っている可能性があります。";
+  }
+  return "";
+}
+
 export default function LoginPage() {
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
   const authInFlightRef = useRef(false);
@@ -28,8 +37,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const initialLocation = useSyncExternalStore(subscribeToInitialLocation, clientLocation, serverLocation);
-  const displayedMessage = message ?? (new URLSearchParams(initialLocation).get("accountDeleted") === "1"
-    ? "アカウントの削除が完了しました。" : "");
+  const displayedMessage = message ?? getLoginNotice(initialLocation);
   const [invalidField, setInvalidField] = useState<InvalidField>(null);
   const [messageType, setMessageType] = useState<"success" | "error">(
     "success",
