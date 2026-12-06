@@ -20,10 +20,9 @@ test("動きを減らしても主要な画面と操作を利用できる", async
   await expect(
     page.getByRole("button", { name: "言葉を受け取る" }),
   ).toBeVisible();
-  await expect(page.getByText("🌸 デジタル花壇 🌸")).toBeVisible();
-  await expect(
-    page.getByRole("img", { name: /花の成長状態/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "よかったことを記録する" })).toBeVisible();
+  await page.getByRole("button", { name: /鳥の目線になる/ }).click();
+  await expect(page.getByRole("heading", { name: "少しだけ、空を眺めてひと息。" })).toBeVisible();
 
   await page.getByRole("tab", { name: /ワーク/ }).click();
   await expect(

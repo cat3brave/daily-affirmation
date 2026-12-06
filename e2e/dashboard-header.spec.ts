@@ -39,11 +39,15 @@ async function expectHeaderLayout(page: Page, user: Locator) {
   )).toBe(true);
 }
 
-for (const width of [320, 1280]) {
+for (const width of [320, 390, 1280]) {
   for (const enlargedText of [false, true]) {
     test(`${width}x720・文字拡大${enlargedText}で長いユーザー名と本文が重ならない`, async ({ page }) => {
       await page.setViewportSize({ width, height: 720 });
       await stubExternalServices(page);
+      const flowerRequests: string[] = [];
+      page.on("request", request => {
+        if (new URL(request.url()).pathname === "/rest/v1/bloom_logs") flowerRequests.push(request.method());
+      });
       const mock = await loginToDashboard(page);
       const name = "long-user-name-".repeat(20);
       await mock.changeAuthUser(name);
@@ -60,20 +64,43 @@ for (const width of [320, 1280]) {
       const logout = page.getByRole("button", { name: "👋 ログアウト" });
       await expect(logout).toBeFocused();
       await expect(logout).toHaveCSS("outline-style", "solid");
-      await page.getByRole("button", { name: "🕊️ 鳥の目線になる" }).click();
+      const toggle = page.getByRole("button", { name: /鳥の目線になる|地上に戻る/ });
+      const entry = page.getByRole("button", { name: "よかったことを記録する" });
+      const skip = page.locator('a[href="#main-content"]');
+      const main = page.locator("#main-content");
+      await skip.focus();
+      await page.keyboard.press("Enter");
+      await expect(main).toBeFocused();
+      await toggle.focus();
+      await page.keyboard.press("Enter");
+      await expect(toggle).toBeFocused();
+      await expect(entry).toHaveCount(0);
+      await skip.focus();
+      await page.keyboard.press("Enter");
+      await expect(main).toBeFocused();
       await expect(page.getByRole("button", { name: "🌱 地上に戻る" })).toHaveAttribute("aria-pressed", "true");
-      const bird = page.getByRole("heading", { name: "🕊️ 空からの景色" });
+      const bird = page.getByRole("heading", { name: "少しだけ、空を眺めてひと息。" });
       await expect(bird).toBeVisible();
       await expect.poll(async () => {
         const [headerBox, birdBox] = await Promise.all([page.locator("header").boundingBox(), bird.boundingBox()]);
         return Boolean(headerBox && birdBox && headerBox.y + headerBox.height < birdBox.y);
       }).toBe(true);
-      await page.getByRole("button", { name: "🌱 地上に戻る" }).click();
+      await bird.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `/tmp/bird-sky-${width}-${enlargedText ? "200" : "100"}.png`, fullPage: true });
+      await toggle.focus();
+      await page.keyboard.press("Space");
+      await expect(toggle).toBeFocused();
+      await expect(entry).toBeVisible();
       await expectHeaderLayout(page, user);
-      for (const tab of ["ワーク", "お守り", "ホーム"]) {
+      for (const tab of ["ワーク", "お守り"]) {
+        await toggle.click();
         await page.getByRole("tab", { name: tab, exact: true }).click();
         await expectHeaderLayout(page, user);
+        await page.getByRole("tab", { name: "ホーム", exact: true }).click();
+        await expect(toggle).toHaveAttribute("aria-pressed", "false");
+        await expect(entry).toBeVisible();
       }
+      expect(flowerRequests).toEqual([]);
     });
   }
 }

@@ -158,7 +158,6 @@ for (const viewport of viewports) {
         "焦らなくても大丈夫。あなたの歩幅で進んでいることに意味があります。";
       const supabaseMock = await loginToDashboard(page, {
         favorite_affirmations: [{ text: favorite }],
-        bloom_logs: [{ created_at: new Date().toISOString() }],
         three_good_things: [
           {
             date,
@@ -177,13 +176,7 @@ for (const viewport of viewports) {
 
       await expectFullyVisible(page.getByText("🌷 お気に入りの言葉"));
       await expectFullyVisible(page.getByText(favorite));
-      const bloomGraph = page.getByRole("region", {
-        name: "お花の成長記録（過去3ヶ月）",
-      });
-      await expect(bloomGraph).toBeVisible();
-      await expect(
-        bloomGraph.locator(".sr-only").getByText(/対象期間は/),
-      ).toBeAttached();
+      await expectFullyVisible(page.getByRole("button", { name: "よかったことを記録する" }));
       await expectFullyVisible(homeTab);
       await expectFullyVisible(workTab);
       await expectFullyVisible(amuletTab);

@@ -7,10 +7,6 @@ vi.mock("./AffirmationSection", () => ({
 vi.mock("./FavoriteAffirmationsList", () => ({
   default: () => <section aria-label="お気に入りの言葉" />,
 }));
-vi.mock("./FlowerGardenSection", () => ({
-  default: () => <section aria-label="お花のお庭" />,
-}));
-
 import HomeTab from "./HomeTab";
 
 afterEach(cleanup);
@@ -34,15 +30,6 @@ function renderHomeTab(setShowTada = vi.fn(), onRecordGoodThings = vi.fn()) {
       favoriteLoadError=""
       isReloadingFavorites={false}
       reloadFavoriteAffirmations={vi.fn()}
-      totalBlooms={0}
-      growth={0}
-      currentFlower="🌱"
-      isBloomSaving={false}
-      flowerError=""
-      flowerLoadError=""
-      isReloadingBlooms={false}
-      reloadBlooms={vi.fn()}
-      handleWalk={vi.fn()}
       setShowTada={setShowTada}
     />,
   );
@@ -65,7 +52,6 @@ describe("HomeTab", () => {
     expect(
       screen.getByRole("region", { name: "お気に入りの言葉" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "お花のお庭" })).toBeInTheDocument();
 
     const button = screen.getByRole("button", {
       name: "今日、ちょっと失敗しちゃった...",
