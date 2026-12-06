@@ -70,7 +70,7 @@ export default function HomeTab({
       <div className="w-full mb-6 text-center">
         <button type="button" onClick={onRecordGoodThings}
           aria-describedby="good-things-entry-description"
-          className="min-h-11 rounded-xl px-4 py-2 text-sm font-bold text-pink-700 underline decoration-pink-200 underline-offset-4 hover:bg-pink-50">
+          className="w-full min-h-12 rounded-xl bg-pink-800 px-1 py-1.5 text-base font-bold text-white hover:bg-pink-900">
           よかったことを記録する
         </button>
         <p id="good-things-entry-description" className="mt-1 text-xs text-sky-700">
