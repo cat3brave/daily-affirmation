@@ -30,6 +30,16 @@ export async function checkGoodThingsEntry(page: Page, screenshots?: TestInfo) {
   await expect(entry).toHaveCount(1);
   await expect(page.getByLabel("1つ目のよかったこと")).toHaveCount(0);
   await entry.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(entry).toBeFocused();
+  await expect(entry).toHaveCSS("outline-style", "solid");
+  const fits = await entry.evaluate(button => {
+    const box = button.getBoundingClientRect();
+    return box.left >= 0 && box.right <= innerWidth
+      && button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight;
+  });
+  expect(fits).toBe(true);
   await capture("home-entry");
   await page.keyboard.press("Enter");
   const heading = page.getByRole("heading", { name: "🌷 3つのよかったこと" });
