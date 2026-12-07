@@ -7,6 +7,7 @@ describe("PrivacyPage", () => {
     render(<PrivacyPage />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("プライバシーとデータ");
     expect(screen.getByText(/ToDoの本文、完了状態/)).toBeInTheDocument();
+    expect(screen.getByText(/認証されたユーザーIDに結び付けて保存しています/)).toHaveTextContent("画面でできる操作は、下の「現在利用できる操作」をご覧ください。");
     expect(screen.getByText(/localStorageへ、ユーザー別/)).toHaveTextContent("未保存の下書き");
     expect(screen.getByText(/ログアウトが成功した後/)).toHaveTextContent("現在のユーザーのキャッシュと下書きだけ");
     expect(screen.getByText(/ログアウトが成功した後/)).toHaveTextContent("このブラウザーにデータが残ることがあります");

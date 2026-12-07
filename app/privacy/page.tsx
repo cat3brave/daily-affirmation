@@ -23,7 +23,7 @@ export default function PrivacyPage() {
             <li>過去に咲かせた花の種類と作成日時（保存済みの記録が残っている場合があります）</li>
             <li>プロフィールに過去に保存された花の累計</li>
           </ul>
-          <p className="mt-3 leading-7">各データは認証されたユーザーIDに結び付けて保存・表示・削除します。</p>
+          <p className="mt-3 leading-7">これらのデータは、認証されたユーザーIDに結び付けて保存しています。画面でできる操作は、下の「現在利用できる操作」をご覧ください。</p>
         </section>
 
         <section className="mt-8" aria-labelledby="browser-data">
