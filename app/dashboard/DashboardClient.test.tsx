@@ -30,15 +30,6 @@ type FavoriteAffirmationsReturn = {
   handleRemoveFavoriteAffirmation: (affirmation: string) => void;
   isFavorite: (text: string) => boolean;
 };
-type FlowerGardenReturn = {
-  growth: number;
-  totalBlooms: number;
-  currentFlower: string;
-  isBloomSaving: boolean;
-  flowerError: string;
-  bloomRefreshKey: number;
-  handleWalk: () => Promise<void>;
-};
 type FloatingCloud = {
   id: string;
   text: string;
@@ -61,12 +52,6 @@ type HomeTabProps = {
   isFavoriteDisabled: boolean;
   favoriteAffirmations: string[];
   favoriteError: string;
-  totalBlooms: number;
-  growth: number;
-  currentFlower: string;
-  isBloomSaving: boolean;
-  flowerError: string;
-  handleWalk: () => void | Promise<void>;
   setShowTada: (value: boolean) => void;
 };
 type WorkTabProps = {
@@ -83,16 +68,8 @@ type DashboardHeaderProps = {
   userEmail: string | null;
   userId: string;
 };
-type BirdViewPanelProps = {
-  currentTab: DashboardTab;
-  isBirdView: boolean;
-  totalBlooms: number;
-};
 type FloatingCloudLayerProps = {
   floatingClouds: FloatingCloud[];
-};
-type BloomGraphProps = {
-  refreshKey: number;
 };
 type TadaModalProps = {
   showTada: boolean;
@@ -107,24 +84,18 @@ const dashboardMocks = vi.hoisted(() => {
   const useFavoriteAffirmations = vi.fn<
     (userId: string | null, supabase: SupabaseClientStub) => FavoriteAffirmationsReturn
   >();
-  const useFlowerGarden = vi.fn<
-    (userId: string | null, supabase: SupabaseClientStub) => FlowerGardenReturn
-  >();
   const useFloatingClouds = vi.fn<() => FloatingCloudsReturn>();
   const useWindowSize = vi.fn<() => WindowSizeReturn>();
   const renderHomeTab = vi.fn<(props: HomeTabProps) => void>();
   const renderWorkTab = vi.fn<(props: WorkTabProps) => void>();
   const renderAmuletTab = vi.fn<(props: AmuletTabProps) => void>();
   const renderDashboardHeader = vi.fn<(props: DashboardHeaderProps) => void>();
-  const renderBirdViewPanel = vi.fn<(props: BirdViewPanelProps) => void>();
   const renderFloatingCloudLayer = vi.fn<(props: FloatingCloudLayerProps) => void>();
-  const renderBloomGraph = vi.fn<(props: BloomGraphProps) => void>();
   const renderTadaModal = vi.fn<(props: TadaModalProps) => void>();
   const saveFavoriteAffirmation = vi.fn<(text: string) => Promise<void>>();
   const handleRemoveFavoriteAffirmation = vi.fn<(affirmation: string) => void>();
   const isFavorite = vi.fn<(text: string) => boolean>();
   const handleGenerateAffirmation = vi.fn<() => void>();
-  const handleWalk = vi.fn<() => Promise<void>>();
   const handleFloatCloud = vi.fn<(text: string) => void>();
 
   return {
@@ -132,11 +103,8 @@ const dashboardMocks = vi.hoisted(() => {
     handleFloatCloud,
     handleGenerateAffirmation,
     handleRemoveFavoriteAffirmation,
-    handleWalk,
     isFavorite,
     renderAmuletTab,
-    renderBirdViewPanel,
-    renderBloomGraph,
     renderDashboardHeader,
     renderFloatingCloudLayer,
     renderHomeTab,
@@ -147,7 +115,6 @@ const dashboardMocks = vi.hoisted(() => {
     useAuthUser,
     useFavoriteAffirmations,
     useFloatingClouds,
-    useFlowerGarden,
     useWindowSize,
   };
 });
@@ -166,10 +133,6 @@ vi.mock("../hooks/useAffirmationGenerator", () => ({
 
 vi.mock("../hooks/useFavoriteAffirmations", () => ({
   useFavoriteAffirmations: dashboardMocks.useFavoriteAffirmations,
-}));
-
-vi.mock("../hooks/useFlowerGarden", () => ({
-  useFlowerGarden: dashboardMocks.useFlowerGarden,
 }));
 
 vi.mock("../hooks/useFloatingClouds", () => ({
@@ -244,21 +207,6 @@ vi.mock("../components/DashboardHeader", () => ({
   },
 }));
 
-vi.mock("../components/BirdViewPanel", () => ({
-  default: (props: BirdViewPanelProps) => {
-    dashboardMocks.renderBirdViewPanel(props);
-
-    return (
-      <aside
-        data-bird-view={String(props.isBirdView)}
-        data-current-tab={props.currentTab}
-        data-testid="bird-view-panel"
-        data-total-blooms={String(props.totalBlooms)}
-      />
-    );
-  },
-}));
-
 vi.mock("../components/FloatingCloudLayer", () => ({
   default: (props: FloatingCloudLayerProps) => {
     dashboardMocks.renderFloatingCloudLayer(props);
@@ -268,18 +216,6 @@ vi.mock("../components/FloatingCloudLayer", () => ({
         data-cloud-count={String(props.floatingClouds.length)}
         data-testid="floating-cloud-layer"
       />
-    );
-  },
-}));
-
-vi.mock("../components/BloomGraph", () => ({
-  default: (props: BloomGraphProps) => {
-    dashboardMocks.renderBloomGraph(props);
-
-    return (
-      <section data-refresh-key={String(props.refreshKey)} data-testid="bloom-graph">
-        BloomGraph mock
-      </section>
     );
   },
 }));
@@ -313,7 +249,6 @@ const defaultAffirmationText = "今日のテスト用の言葉";
 function configureDashboardMocks({
   affirmationText = defaultAffirmationText,
   favoriteError = "favorite error sample",
-  flowerError = "flower error sample",
   isAuthChecked = true,
   isFavoriteResult = false,
   userEmail = "dashboard@example.com",
@@ -321,7 +256,6 @@ function configureDashboardMocks({
 }: {
   affirmationText?: string;
   favoriteError?: string;
-  flowerError?: string;
   isAuthChecked?: boolean;
   isFavoriteResult?: boolean;
   userEmail?: string | null;
@@ -331,11 +265,8 @@ function configureDashboardMocks({
   dashboardMocks.handleFloatCloud.mockReset();
   dashboardMocks.handleGenerateAffirmation.mockReset();
   dashboardMocks.handleRemoveFavoriteAffirmation.mockReset();
-  dashboardMocks.handleWalk.mockReset();
   dashboardMocks.isFavorite.mockReset();
   dashboardMocks.renderAmuletTab.mockReset();
-  dashboardMocks.renderBirdViewPanel.mockReset();
-  dashboardMocks.renderBloomGraph.mockReset();
   dashboardMocks.renderDashboardHeader.mockReset();
   dashboardMocks.renderFloatingCloudLayer.mockReset();
   dashboardMocks.renderHomeTab.mockReset();
@@ -346,11 +277,9 @@ function configureDashboardMocks({
   dashboardMocks.useAuthUser.mockReset();
   dashboardMocks.useFavoriteAffirmations.mockReset();
   dashboardMocks.useFloatingClouds.mockReset();
-  dashboardMocks.useFlowerGarden.mockReset();
   dashboardMocks.useWindowSize.mockReset();
 
   dashboardMocks.saveFavoriteAffirmation.mockResolvedValue(undefined);
-  dashboardMocks.handleWalk.mockResolvedValue(undefined);
   dashboardMocks.isFavorite.mockReturnValue(isFavoriteResult);
   dashboardMocks.useAuthUser.mockReturnValue({
     supabase: supabaseStub,
@@ -372,15 +301,6 @@ function configureDashboardMocks({
     handleFavoriteAffirmation: dashboardMocks.saveFavoriteAffirmation,
     handleRemoveFavoriteAffirmation: dashboardMocks.handleRemoveFavoriteAffirmation,
     isFavorite: dashboardMocks.isFavorite,
-  });
-  dashboardMocks.useFlowerGarden.mockReturnValue({
-    growth: 42,
-    totalBlooms: 7,
-    currentFlower: "チューリップ",
-    isBloomSaving: true,
-    flowerError,
-    bloomRefreshKey: 12,
-    handleWalk: dashboardMocks.handleWalk,
   });
   dashboardMocks.useFloatingClouds.mockReturnValue({
     floatingClouds,
@@ -404,15 +324,6 @@ function getLastDashboardHeaderProps() {
   const call = dashboardMocks.renderDashboardHeader.mock.calls.at(-1);
   if (!call) {
     throw new Error("DashboardHeader was not rendered.");
-  }
-
-  return call[0];
-}
-
-function getLastBirdViewPanelProps() {
-  const call = dashboardMocks.renderBirdViewPanel.mock.calls.at(-1);
-  if (!call) {
-    throw new Error("BirdViewPanel was not rendered.");
   }
 
   return call[0];
@@ -496,21 +407,13 @@ describe("DashboardPage", () => {
     expect(screen.getByTestId("dashboard-header")).toBeInTheDocument();
   });
 
-  it("認証確認後はホームタブと成長記録を初期表示する", () => {
+  it("認証確認後はホームタブを初期表示する", () => {
     render(<DashboardPage affirmationEnabled translationEnabled user={{ id: "user-dashboard-1", email: "dashboard@example.com" }} />);
 
     expectTabPanelRelationships("home");
     expect(screen.getByTestId("home-tab")).toBeInTheDocument();
     expect(screen.queryByTestId("work-tab")).not.toBeInTheDocument();
     expect(screen.queryByTestId("amulet-tab")).not.toBeInTheDocument();
-    expect(screen.getByTestId("bloom-graph")).toHaveAttribute(
-      "data-refresh-key",
-      "12",
-    );
-    expect(dashboardMocks.renderBloomGraph).toHaveBeenLastCalledWith({
-      refreshKey: 12,
-      userId: "user-dashboard-1",
-    });
     expect(dashboardMocks.createSupabaseBrowserClient).not.toHaveBeenCalled();
     expect(screen.getByRole("tabpanel")).toHaveAttribute(
       "id",
@@ -522,7 +425,7 @@ describe("DashboardPage", () => {
     );
   });
 
-  it("ワークボタンでWorkTabへ切り替え成長記録を非表示にする", () => {
+  it("ワークボタンでWorkTabへ切り替える", () => {
     render(<DashboardPage affirmationEnabled translationEnabled user={{ id: "user-dashboard-1", email: "dashboard@example.com" }} />);
 
     clickTab("ワーク");
@@ -530,7 +433,6 @@ describe("DashboardPage", () => {
     expectTabPanelRelationships("work");
     expect(screen.queryByTestId("home-tab")).not.toBeInTheDocument();
     expect(screen.getByTestId("work-tab")).toBeInTheDocument();
-    expect(screen.queryByTestId("bloom-graph")).not.toBeInTheDocument();
     expect(screen.getByRole("tabpanel")).toHaveAttribute(
       "aria-labelledby",
       "dashboard-tab-work",
@@ -545,20 +447,17 @@ describe("DashboardPage", () => {
     expect(screen.getByTestId("amulet-tab")).toBeInTheDocument();
     expect(screen.queryByTestId("home-tab")).not.toBeInTheDocument();
     expect(screen.queryByTestId("work-tab")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("bloom-graph")).not.toBeInTheDocument();
   });
 
-  it("ホームへ戻るとHomeTabと成長記録を再表示する", () => {
+  it("ホームへ戻るとHomeTabを再表示する", () => {
     render(<DashboardPage affirmationEnabled translationEnabled user={{ id: "user-dashboard-1", email: "dashboard@example.com" }} />);
 
     clickTab("ワーク");
     expect(screen.queryByTestId("home-tab")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("bloom-graph")).not.toBeInTheDocument();
 
     clickTab("ホーム");
 
     expect(screen.getByTestId("home-tab")).toBeInTheDocument();
-    expect(screen.getByTestId("bloom-graph")).toBeInTheDocument();
   });
 
   it("現在の言葉をお気に入り保存処理へ渡す", async () => {
@@ -626,28 +525,22 @@ describe("DashboardPage", () => {
     render(<DashboardPage affirmationEnabled translationEnabled user={{ id: "user-dashboard-1", email: "dashboard@example.com" }} />);
 
     expect(getLastDashboardHeaderProps().isBirdView).toBe(false);
-    expect(getLastBirdViewPanelProps().isBirdView).toBe(false);
 
     fireEvent.click(screen.getByRole("button", { name: "toggle bird view" }));
 
+    expect(screen.getByText("少しだけ、空を眺めてひと息。")).toBeVisible();
+    expect(screen.queryByTestId("home-tab")).toBeNull();
     expect(getLastDashboardHeaderProps().isBirdView).toBe(true);
-    expect(getLastBirdViewPanelProps().isBirdView).toBe(true);
     expect(screen.getByTestId("dashboard-header")).toHaveAttribute(
       "data-bird-view",
       "true",
     );
-    expect(screen.getByTestId("bird-view-panel")).toHaveAttribute(
-      "data-bird-view",
-      "true",
-    );
-
     fireEvent.click(screen.getByRole("button", { name: "toggle bird view" }));
 
     expect(getLastDashboardHeaderProps().isBirdView).toBe(false);
-    expect(getLastBirdViewPanelProps().isBirdView).toBe(false);
   });
 
-  it("花とお気に入りの状態をHomeTabとBirdViewPanelへ渡す", () => {
+  it("お気に入りの状態をHomeTabへ渡す", () => {
     render(<DashboardPage affirmationEnabled translationEnabled user={{ id: "user-dashboard-1", email: "dashboard@example.com" }} />);
 
     expect(getLastHomeTabProps()).toMatchObject({
@@ -656,11 +549,6 @@ describe("DashboardPage", () => {
       isFavoriteDisabled: false,
       favoriteAffirmations,
       favoriteError: "favorite error sample",
-      totalBlooms: 7,
-      growth: 42,
-      currentFlower: "チューリップ",
-      isBloomSaving: true,
-      flowerError: "flower error sample",
     });
     expect(getLastHomeTabProps().handleClick).toBe(
       dashboardMocks.handleGenerateAffirmation,
@@ -668,12 +556,6 @@ describe("DashboardPage", () => {
     expect(getLastHomeTabProps().handleRemoveFavoriteAffirmation).toBe(
       dashboardMocks.handleRemoveFavoriteAffirmation,
     );
-    expect(getLastHomeTabProps().handleWalk).toBe(dashboardMocks.handleWalk);
-    expect(getLastBirdViewPanelProps()).toMatchObject({
-      currentTab: "home",
-      isBirdView: false,
-      totalBlooms: 7,
-    });
     expect(getLastDashboardHeaderProps()).toMatchObject({
       currentTab: "home",
       isBirdView: false,

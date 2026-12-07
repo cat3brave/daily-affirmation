@@ -8,7 +8,7 @@ test("未認証dashboardはJavaScript実行前のHTTPでloginへ戻る", async (
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status()).toBe(307);
     expect(new URL(response.headers().location, response.url()).pathname).toBe("/login");
-    expect(await response.text()).not.toContain("デジタル花壇");
+    expect(await response.text()).not.toContain("よかったことを記録する");
   }
 });
 

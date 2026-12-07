@@ -85,7 +85,7 @@ for (const viewport of viewports) {
         "aria-labelledby",
         "dashboard-tab-home",
       );
-      await expect(page.getByText("🌸 デジタル花壇 🌸")).toBeVisible();
+      await expect(page.getByRole("button", { name: "よかったことを記録する" })).toBeVisible();
       await expect(page.getByText("優しい翻訳機")).toBeHidden();
 
       await home.focus();
@@ -93,7 +93,7 @@ for (const viewport of viewports) {
       await expectSelected(amulet, true);
       await expect(amulet).toBeFocused();
       await expect(page.getByText("失敗の救急箱")).toBeVisible();
-      await expect(page.getByText("🌸 デジタル花壇 🌸")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "よかったことを記録する" })).toHaveCount(0);
       await expect(page.getByText("優しい翻訳機")).toHaveCount(0);
       await expectPanelRelationships(page, "amulet");
 
@@ -110,7 +110,7 @@ for (const viewport of viewports) {
       await expectSelected(work, true);
       await expect(work).toBeFocused();
       await expect(page.getByText("優しい翻訳機")).toBeVisible();
-      await expect(page.getByText("🌸 デジタル花壇 🌸")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "よかったことを記録する" })).toHaveCount(0);
       await expect(page.getByText("失敗の救急箱")).toHaveCount(0);
       await expectPanelRelationships(page, "work");
 

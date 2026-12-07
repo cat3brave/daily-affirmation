@@ -140,7 +140,7 @@ test("キーボードだけでログインしダッシュボードのタブを�
   await page.keyboard.press("Space");
   await expect(homeTab).toBeFocused();
   await expect(homeTab).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("🌸 デジタル花壇 🌸")).toBeVisible();
+  await expect(page.getByRole("button", { name: "よかったことを記録する" })).toBeVisible();
 
   await page.keyboard.press("ArrowRight");
   await expect(workTab).toBeFocused();
@@ -175,7 +175,7 @@ test("認証済みダッシュボードの各タブにWCAG A・AA違反がない
   await expect(
     page.getByRole("button", { name: "言葉を受け取る" }),
   ).toBeVisible();
-  await expect(page.getByText("🌸 デジタル花壇 🌸")).toBeVisible();
+  await expect(page.getByRole("button", { name: "よかったことを記録する" })).toBeVisible();
   await expectNoAccessibilityViolations(page, "ダッシュボードのホームタブ");
 
   await page.getByRole("tab", { name: "ワーク" }).click();

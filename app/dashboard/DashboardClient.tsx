@@ -1,12 +1,10 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { DashboardAuthContext } from "../hooks/dashboardAuth";
 import { useAuthUser } from "../hooks/useAuthUser";
 
-// 🔴 新しく作ったカスタムフック（お花係）をインポート！
-import { useFlowerGarden } from "../hooks/useFlowerGarden";
 import { useAffirmationGenerator } from "../hooks/useAffirmationGenerator";
 import { useFavoriteAffirmations } from "../hooks/useFavoriteAffirmations";
 import { useFloatingClouds } from "../hooks/useFloatingClouds";
@@ -21,7 +19,6 @@ import BottomTabBar, {
   getDashboardTabId,
 } from "../components/BottomTabBar";
 import TadaModal from "../components/TadaModal";
-import BloomGraph from "../components/BloomGraph";
 import FloatingCloudLayer from "../components/FloatingCloudLayer";
 import BirdViewPanel from "../components/BirdViewPanel";
 import DashboardHeader from "../components/DashboardHeader";
@@ -80,36 +77,19 @@ function OwnedDashboard({ auth, affirmationEnabled, translationEnabled }: {
     "home",
   );
   const goodThingsRequested = useRef(false);
-  const [isGoodThingsNavigation, setIsGoodThingsNavigation] = useState(false);
   const handleGoodThingsReady = useCallback((heading: HTMLHeadingElement) => {
     if (!goodThingsRequested.current || heading.closest("[hidden]")) return;
     // 入口からの移動だけを一度消費し、再描画や通常タブ操作では繰り返しません。
     goodThingsRequested.current = false;
-    setIsGoodThingsNavigation(false);
     heading.focus({ preventScroll: true });
     heading.scrollIntoView({ block: "start", behavior: "instant" });
   }, []);
   const openGoodThings = () => {
     goodThingsRequested.current = true;
-    setIsGoodThingsNavigation(true);
     setIsBirdView(false);
     setCurrentTab("work");
   };
   const { floatingClouds, handleFloatCloud } = useFloatingClouds();
-
-  // 🔴 ここがプロの技！お花に関するデータと機能を、フックから一行で受け取る！
-  const {
-    growth,
-    totalBlooms,
-    currentFlower,
-    isBloomSaving,
-    flowerError,
-    flowerLoadError,
-    isReloadingBlooms,
-    reloadBlooms,
-    bloomRefreshKey,
-    handleWalk,
-  } = useFlowerGarden(userId, supabase);
 
   const handleFavoriteAffirmation = async () => {
     await saveFavoriteAffirmation(text);
@@ -119,8 +99,8 @@ function OwnedDashboard({ auth, affirmationEnabled, translationEnabled }: {
 
   return (
     <main
-      className={`relative flex min-h-screen flex-col items-center p-6 pb-32 overflow-hidden transition-colors duration-1000 ${
-        isBirdView ? "bg-sky-100" : "bg-transparent"
+      className={`relative flex min-h-screen flex-col items-center p-6 pb-32 overflow-hidden ${
+        isBirdView ? "bg-linear-to-b from-sky-100 via-sky-50 to-white" : "bg-transparent"
       }`}
     >
       <div className="contents" inert={showTada ? true : undefined}>
@@ -132,35 +112,19 @@ function OwnedDashboard({ auth, affirmationEnabled, translationEnabled }: {
           userId={userId!}
         />
 
-        <FloatingCloudLayer floatingClouds={floatingClouds} />
+        {!isBirdView && <FloatingCloudLayer floatingClouds={floatingClouds} />}
 
-        <div className="relative mt-6 w-full max-w-lg">
-          <BirdViewPanel
-            currentTab={currentTab}
-            isBirdView={isBirdView}
-            totalBlooms={totalBlooms}
-          />
-
-          <motion.div
-            id="main-content"
-            tabIndex={-1}
-            animate={{
-              scale: isBirdView ? 0.75 : 1,
-              opacity: isBirdView ? 0.3 : 1,
-              y: isBirdView ? 120 : 0,
-            }}
-            transition={{ duration: isGoodThingsNavigation ? 0 : 1, ease: "easeInOut" }}
-            className="w-full max-w-lg flex flex-col items-center z-10 origin-bottom"
-          >
-            {dashboardTabs.map(({ id }) => (
-              <div
-                key={id}
-                id={getDashboardPanelId(id)}
-                role="tabpanel"
-                aria-labelledby={getDashboardTabId(id)}
-                hidden={currentTab !== id}
-                className="w-full"
-              >
+        <div id="main-content" tabIndex={-1} className="relative mt-6 w-full max-w-lg">
+          {dashboardTabs.map(({ id }) => (
+            <div
+              key={id}
+              id={getDashboardPanelId(id)}
+              role="tabpanel"
+              aria-labelledby={getDashboardTabId(id)}
+              hidden={currentTab !== id}
+              className="w-full"
+            >
+              {id === "home" && isBirdView ? <BirdViewPanel /> : (
                 <AnimatePresence mode="wait">
                   {id === "home" && currentTab === id && (
                     <HomeTab
@@ -184,19 +148,9 @@ function OwnedDashboard({ auth, affirmationEnabled, translationEnabled }: {
                       handleRemoveFavoriteAffirmation={
                         handleRemoveFavoriteAffirmation
                       }
-                      totalBlooms={totalBlooms}
-                      growth={growth}
-                      currentFlower={currentFlower}
-                      isBloomSaving={isBloomSaving}
-                      flowerError={flowerError}
-                      flowerLoadError={flowerLoadError}
-                      isReloadingBlooms={isReloadingBlooms}
-                      reloadBlooms={reloadBlooms}
-                      handleWalk={handleWalk}
                       setShowTada={setShowTada}
                     />
                   )}
-
                   {id === "work" && currentTab === id && (
                     <WorkTab
                       handleFloatCloud={handleFloatCloud}
@@ -204,27 +158,18 @@ function OwnedDashboard({ auth, affirmationEnabled, translationEnabled }: {
                       translationEnabled={translationEnabled}
                     />
                   )}
-
                   {id === "amulet" && currentTab === id && (
                     <AmuletTab setShowTada={setShowTada} />
                   )}
                 </AnimatePresence>
-
-                {/* 🟢 ここにグラフを配置して、上部に少し余白(mt-8)を作ります */}
-                {/* 👇 波括弧で囲んで、ホーム画面の時だけ表示するようにする！ */}
-                {id === "home" && currentTab === id && (
-                  <div className="w-full mt-8">
-                    <BloomGraph userId={userId!} refreshKey={bloomRefreshKey} />
-                  </div>
-                )}
-              </div>
-            ))}
-          </motion.div>
+              )}
+            </div>
+          ))}
         </div>
 
         <BottomTabBar currentTab={currentTab} setCurrentTab={(tab) => {
           goodThingsRequested.current = false;
-          setIsGoodThingsNavigation(false);
+          setIsBirdView(false);
           setCurrentTab(tab);
         }} />
       </div>

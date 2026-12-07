@@ -60,7 +60,7 @@ test("login succeeds and authenticated dashboard tabs can be navigated", async (
   await expect(
     page.getByRole("button", { name: "言葉を受け取る" }),
   ).toHaveAttribute("aria-describedby", "affirmation-ai-guidance");
-  await expect(page.getByText("🌸 デジタル花壇 🌸")).toBeVisible();
+  await expect(page.getByRole("button", { name: "よかったことを記録する" })).toBeVisible();
 
   await page.getByRole("tab", { name: /ワーク/ }).click();
   await expect(page.getByText("優しい翻訳機")).toBeVisible();
@@ -85,7 +85,7 @@ test("login succeeds and authenticated dashboard tabs can be navigated", async (
   await expect(
     page.getByRole("button", { name: "言葉を受け取る" }),
   ).toBeVisible();
-  await expect(page.getByText("🌸 デジタル花壇 🌸")).toBeVisible();
+  await expect(page.getByRole("button", { name: "よかったことを記録する" })).toBeVisible();
 
   expectSafeAuthenticatedRequests(supabaseMock);
 });

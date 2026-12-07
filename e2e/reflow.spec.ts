@@ -87,9 +87,9 @@ test("320 CSS pxで全ダッシュボード画面と固定タブがリフロー�
   const workTab = page.getByRole("tab", { name: "ワーク", exact: true });
   const amuletTab = page.getByRole("tab", { name: "お守り", exact: true });
 
-  await expectInsideViewport(page.getByText("🌸 デジタル花壇 🌸"));
+  await expectInsideViewport(page.getByRole("button", { name: "よかったことを記録する" }));
   await expectInsideViewport(
-    page.getByRole("region", { name: "お花の成長記録（過去3ヶ月）" }),
+    page.getByRole("button", { name: "今日、ちょっと失敗しちゃった..." }),
   );
   for (const tab of [homeTab, workTab, amuletTab]) {
     await expectInsideViewport(tab);

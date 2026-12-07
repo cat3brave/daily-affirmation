@@ -134,7 +134,6 @@ for (const viewport of viewports) {
       const favorite = "焦らなくても大丈夫。あなたの歩幅で進んでいます。";
       const supabaseMock = await loginToDashboard(page, {
         favorite_affirmations: [{ text: favorite }],
-        bloom_logs: [{ created_at: recordedAt.toISOString() }],
         three_good_things: [{ date, things1: "温かいお茶を飲めた", things2: "", things3: "" }],
       });
       await expectForcedColors(page);
@@ -152,16 +151,9 @@ for (const viewport of viewports) {
       await birdView.click();
       await expect(birdView).toHaveAttribute("aria-pressed", "true");
       await expect(birdView).toHaveCSS("text-decoration-line", "underline");
+      await expect(page.getByRole("heading", { name: "少しだけ、空を眺めてひと息。" })).toBeVisible();
       await birdView.click();
 
-      const graph = page.getByRole("region", { name: "お花の成長記録（過去3ヶ月）" });
-      await expect(graph.locator(".sr-only")).toContainText("期間内の合計開花数は1回です。");
-      const recordedBloom = graph.locator('[data-bloom-recorded="true"]');
-      const emptyBloom = graph.locator('[data-bloom-recorded="false"]').first();
-      await expect(recordedBloom).toHaveCount(1);
-      await expect
-        .poll(async () => [await recordedBloom.evaluate((e) => getComputedStyle(e).backgroundColor), await emptyBloom.evaluate((e) => getComputedStyle(e).backgroundColor)])
-        .not.toEqual(["rgb(255, 255, 255)", "rgb(255, 255, 255)"]);
       await expectNoPageHorizontalScroll(page);
       if (viewport.width === 320) await page.screenshot({ path: "/tmp/forced-colors-home-320.png", fullPage: true });
 

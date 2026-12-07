@@ -1,7 +1,6 @@
 import type { AffirmationResultStatus } from "../actions";
 import AffirmationSection from "./AffirmationSection";
 import FavoriteAffirmationsList from "./FavoriteAffirmationsList";
-import FlowerGardenSection from "./FlowerGardenSection";
 
 // 親（page.tsx）から受け取るデータの型を定義します
 type HomeTabProps = {
@@ -23,15 +22,6 @@ type HomeTabProps = {
   favoriteLoadError: string;
   isReloadingFavorites: boolean;
   reloadFavoriteAffirmations: () => void;
-  totalBlooms: number;
-  growth: number;
-  currentFlower: string;
-  isBloomSaving: boolean;
-  flowerError: string;
-  flowerLoadError: string;
-  isReloadingBlooms: boolean;
-  reloadBlooms: () => void;
-  handleWalk: () => void | Promise<void>;
   setShowTada: (value: boolean) => void;
 };
 
@@ -54,15 +44,6 @@ export default function HomeTab({
   favoriteLoadError,
   isReloadingFavorites,
   reloadFavoriteAffirmations,
-  totalBlooms,
-  growth,
-  currentFlower,
-  isBloomSaving,
-  flowerError,
-  flowerLoadError,
-  isReloadingBlooms,
-  reloadBlooms,
-  handleWalk,
   setShowTada,
 }: HomeTabProps) {
   return (
@@ -98,18 +79,6 @@ export default function HomeTab({
         isReloading={isReloadingFavorites}
         onReload={reloadFavoriteAffirmations}
         handleRemoveFavoriteAffirmation={handleRemoveFavoriteAffirmation}
-      />
-
-      <FlowerGardenSection
-        totalBlooms={totalBlooms}
-        growth={growth}
-        currentFlower={currentFlower}
-        isBloomSaving={isBloomSaving}
-        flowerError={flowerError}
-        flowerLoadError={flowerLoadError}
-        isReloadingBlooms={isReloadingBlooms}
-        reloadBlooms={reloadBlooms}
-        handleWalk={handleWalk}
       />
 
       {/* 5. 失敗の告白ボタン */}
