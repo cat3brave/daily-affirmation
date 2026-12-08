@@ -18,9 +18,6 @@ export default function MaybeCloudCard({ handleFloatCloud }: Props) {
       <p className="text-sky-800/80 font-bold mb-2 tracking-wide text-center">
         ☁️ 断定（決めつけ）を空に放つ ☁️
       </p>
-      <p className="text-sky-700/60 text-xs mb-4 text-center">
-        「絶対～だ」という考えを書いて、空に浮かべてみましょう
-      </p>
       <div className="flex w-full gap-2">
         <label htmlFor="maybe-cloud-input" className="sr-only">
           空に放ちたい決めつけ

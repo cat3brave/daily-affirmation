@@ -105,7 +105,10 @@ export async function checkAiSources(page: Page, info: TestInfo) {
   for (const [kind, results] of [["affirmation", cases], ["translation", translationCases]] as const) {
     if (kind === "translation") {
       await page.getByRole("tab", { name: "ワーク", exact: true }).click();
-      await expect(page.getByText("入力された内容をもとに、自分を責めすぎない見方の一例を提案します。")).toBeVisible();
+      const disclosure = /入力した文章はGoogle Gemini APIへ送信されます。個人情報・連絡先・医療情報など、機微な情報は入力しないでください。/;
+      await expect(page.getByText(disclosure)).toBeVisible();
+      await expect(input).toHaveAccessibleDescription(disclosure);
+      await expect(page.getByRole("button", { name: /優しい言葉に翻訳する/ })).toHaveAccessibleDescription(disclosure);
       await input.fill(originalInput);
     }
     const source = kind === "affirmation" ? "出典：AI" : "AIによる提案（見方の一例）";
