@@ -52,7 +52,6 @@ type HomeTabProps = {
   isFavoriteDisabled: boolean;
   favoriteAffirmations: string[];
   favoriteError: string;
-  setShowTada: (value: boolean) => void;
 };
 type WorkTabProps = {
   onGoodThingsReady?: (heading: HTMLHeadingElement) => void;
@@ -161,9 +160,6 @@ vi.mock("../components/HomeTab", () => ({
         >
           save current affirmation
         </button>
-        <button type="button" onClick={() => props.setShowTada(true)}>
-          open tada
-        </button>
       </section>
     );
   },
@@ -184,7 +180,11 @@ vi.mock("../components/AmuletTab", () => ({
   default: (props: AmuletTabProps) => {
     dashboardMocks.renderAmuletTab(props);
 
-    return <section data-testid="amulet-tab">AmuletTab mock</section>;
+    return (
+      <section data-testid="amulet-tab">
+        <button type="button" onClick={() => props.setShowTada(true)}>open tada</button>
+      </section>
+    );
   },
 }));
 
@@ -498,7 +498,7 @@ describe("DashboardPage", () => {
     expect(getLastHomeTabProps().isFavoriteDisabled).toBe(false);
   });
 
-  it("HomeTabから失敗モーダルを開閉できる", () => {
+  it("AmuletTabから失敗モーダルを開閉できる", () => {
     render(<DashboardPage affirmationEnabled translationEnabled user={{ id: "user-dashboard-1", email: "dashboard@example.com" }} />);
 
     expect(getLastTadaModalProps().showTada).toBe(false);
@@ -507,6 +507,7 @@ describe("DashboardPage", () => {
       "false",
     );
 
+    clickTab("お守り");
     fireEvent.click(screen.getByRole("button", { name: "open tada" }));
 
     expect(getLastTadaModalProps().showTada).toBe(true);

@@ -43,7 +43,7 @@ async function login(page: Page) {
   await page.getByLabel("パスワード").fill("e2e-password");
   await page.getByRole("button", { name: "ログイン", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByText("e2e-user さん🌷")).toBeVisible();
+  await expect(page.getByRole("button", { name: "👋 ログアウト", exact: true })).toBeVisible();
 }
 
 async function action(page: Page, buttonName: string) {
@@ -92,7 +92,7 @@ test("login, tabs, unsaved draft, reload and logout", async ({ page }) => {
     await expect(page.getByRole("textbox", { name: `${index + 1}つ目のよかったこと` })).toHaveValue(draft);
   }
   await page.reload();
-  await expect(page.getByText("e2e-user さん🌷")).toBeVisible();
+  await expect(page.getByRole("button", { name: "👋 ログアウト", exact: true })).toBeVisible();
   await page.getByRole("tab", { name: /ワーク/ }).click();
   for (const [index, draft] of drafts.entries()) {
     await expect(page.getByRole("textbox", { name: `${index + 1}つ目のよかったこと` })).toHaveValue(draft);
@@ -101,6 +101,8 @@ test("login, tabs, unsaved draft, reload and logout", async ({ page }) => {
   const logoutClick = page.getByRole("button", { name: "👋 ログアウト" }).click();
   const dialog = await dialogPromise;
   expect(dialog.type()).toBe("confirm");
+  expect(dialog.message()).toContain("e2e-user@example.com");
+  expect(dialog.message()).toContain("未保存の下書きが削除");
   await dialog.accept();
   await logoutClick;
   await expect(page).toHaveURL(/\/login$/);
@@ -118,7 +120,7 @@ test("real production Server Actions: repeatable AI fallback", async ({ page, re
     await action(page, "言葉を受け取る");
     await expect(page.getByRole("status").filter({ hasText: "自分に向ける言葉を、少し穏やかにしてもいいですね。" })).toBeVisible();
     await expect(page.getByText("AIの応答を取得できなかったため、用意した言葉を表示しています。", { exact: false })).toBeVisible();
-    await expect(page.getByText(/AIによる提案/)).toHaveCount(0);
+    await expect(page.getByText(/出典：AI|AIによる提案/)).toHaveCount(0);
     await expect(page.getByRole("button", { name: "言葉を受け取る", exact: true })).toBeEnabled();
     if (repeat === 0) {
       const path = testInfo.outputPath("affirmation-real-action-fallback.png");

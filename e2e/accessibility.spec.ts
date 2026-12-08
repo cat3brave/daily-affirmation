@@ -167,7 +167,7 @@ test("認証済みダッシュボードの各タブにWCAG A・AA違反がない
 }) => {
   const supabaseMock = await loginToDashboard(page);
 
-  await expect(page.getByText("e2e-user さん🌷")).toBeVisible();
+  await expect(page.getByRole("button", { name: "👋 ログアウト", exact: true })).toBeVisible();
   await expect(page.getByRole("tab", { name: "ホーム" })).toHaveAttribute(
     "aria-selected",
     "true",

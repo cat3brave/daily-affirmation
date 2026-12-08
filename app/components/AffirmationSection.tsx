@@ -76,9 +76,9 @@ export default function AffirmationSection({
               </p>
             )}
             <div role="status" aria-atomic="true" className="text-center text-blue-800/80">
-              <p className="mb-2 text-xs font-bold leading-relaxed">
-                {resultStatus === "success" ? "AIによる提案（見方の一例）" : "用意した言葉"}
-              </p>
+              {resultStatus !== "success" && (
+                <p className="mb-2 text-xs font-bold leading-relaxed">用意した言葉</p>
+              )}
               {resultStatus === "fallback" && (
                 <p className="mb-2 text-xs leading-relaxed">
                   {affirmationEnabled && "AIの応答を取得できなかったため、用意した言葉を表示しています。"}
@@ -86,6 +86,7 @@ export default function AffirmationSection({
                 </p>
               )}
               <p className="text-xl font-medium leading-loose tracking-widest md:text-2xl">{text}</p>
+              {resultStatus === "success" && <small className="text-xs text-sky-800">出典：AI</small>}
             </div>
 
             <button
@@ -112,14 +113,11 @@ export default function AffirmationSection({
 
       {/* 2. アファメーションを受け取るボタン */}
       <div className="mb-10 w-full flex flex-col items-center">
-        <p
-          id="affirmation-ai-guidance"
-          className="mb-3 text-center text-xs text-sky-700/60"
-        >
-          {affirmationEnabled
-            ? "この機能は外部AI（Google Gemini）を利用します。"
-            : "現在は、お守り言葉をもとに用意した言葉を表示します。"}
-        </p>
+        {!affirmationEnabled && (
+          <p id="affirmation-ai-guidance" className="mb-3 text-center text-xs text-sky-700/60">
+            現在は、お守り言葉をもとに用意した言葉を表示します。
+          </p>
+        )}
         <motion.button
           type="button"
           whileHover={{
@@ -134,7 +132,7 @@ export default function AffirmationSection({
             if (!isLoading) handleClick();
           }}
           aria-disabled={isLoading}
-          aria-describedby="affirmation-ai-guidance"
+          aria-describedby={affirmationEnabled ? undefined : "affirmation-ai-guidance"}
           className={`max-w-full px-6 sm:px-12 py-5 bg-sky-700 text-white rounded-full shadow-md transition-colors duration-300 text-lg font-bold tracking-widest border-4 border-sky-700 ${isLoading ? "opacity-70 cursor-not-allowed" : ""}`}
         >
           {isLoading ? (affirmationEnabled ? "受け取り中..." : "表示中…") : buttonLabel}

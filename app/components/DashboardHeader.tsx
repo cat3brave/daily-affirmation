@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import LogoutButton from "./LogoutButton";
 
 type DashboardHeaderProps = {
@@ -33,22 +32,7 @@ export default function DashboardHeader({
       )}
 
       <div className="flex w-full min-w-0 flex-col items-end gap-2 sm:w-auto sm:flex-1">
-        <Link
-          href="/privacy"
-          className="inline-block rounded-md py-2 text-xs font-bold text-sky-800 underline underline-offset-2"
-        >
-          プライバシーとデータ
-        </Link>
-        <LogoutButton userId={userId} />
-
-        {userEmail && (
-          <p
-            className="max-w-full truncate text-xs font-medium text-gray-500"
-            title={`${userEmail.split("@")[0]} さん🌷`}
-          >
-            {userEmail.split("@")[0]} さん🌷
-          </p>
-        )}
+        <LogoutButton userId={userId} userEmail={userEmail} />
       </div>
     </header>
   );

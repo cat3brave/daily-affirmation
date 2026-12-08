@@ -108,6 +108,7 @@ export async function checkAiSources(page: Page, info: TestInfo) {
       await expect(page.getByText("入力された内容をもとに、自分を責めすぎない見方の一例を提案します。")).toBeVisible();
       await input.fill(originalInput);
     }
+    const source = kind === "affirmation" ? "出典：AI" : "AIによる提案（見方の一例）";
     const button = page.getByRole("button", { name: kind === "affirmation" ? /言葉を受け取る|受け取り中/ : /優しい言葉に翻訳する|翻訳中/ });
     await button.focus();
     for (const [index, result] of results.entries()) {
@@ -124,7 +125,7 @@ export async function checkAiSources(page: Page, info: TestInfo) {
           await page.keyboard.press("Enter");
           await page.keyboard.press("Space");
           expect(calls()).toBe(kind === "affirmation" ? 2 : cases.length + 2);
-          await expect(page.getByRole("main").getByText(/AIによる提案|AIの応答を取得できなかったため/)).toHaveCount(0);
+          await expect(page.getByRole("main").getByText(/出典：AI|AIによる提案|AIの応答を取得できなかったため/)).toHaveCount(0);
           await expect(page.getByRole("main").getByText(text, { exact: true })).toHaveCount(0);
           await expect(page.getByRole("main").getByText(translationText, { exact: true })).toHaveCount(0);
         } finally {
@@ -137,9 +138,10 @@ export async function checkAiSources(page: Page, info: TestInfo) {
       const preset = result instanceof Error || ["fallback", "timed_out"].includes(result.status);
       const main = page.getByRole("main");
       if (success || preset) {
-        const output = main.getByRole("status").filter({ hasText: success ? "AIによる提案（見方の一例）" : "用意した言葉" });
+        const output = main.getByRole("status").filter({ hasText: success ? source : "用意した言葉" });
         await expect(output).toBeVisible();
-        await expect(main.getByText(success ? notice : /AIによる提案/)).toHaveCount(0);
+        if (success) await expect(output.getByText(source, { exact: kind === "affirmation" })).toBeVisible();
+        await expect(main.getByText(success ? notice : source)).toHaveCount(0);
         if (result instanceof Error || result.status === "fallback") {
           await expect(output).toContainText(notice);
           await expect(output).toContainText(kind === "affirmation" ? "もう一度試せます。" : "入力はそのままです。もう一度翻訳できます。");
@@ -201,7 +203,7 @@ export async function checkAiSources(page: Page, info: TestInfo) {
           else await page.keyboard.press("Shift+Tab");
           await expect(button).toBeFocused();
         }
-        await expect(main.getByText(/AIによる提案|AIの応答を取得できなかったため/)).toHaveCount(0);
+        await expect(main.getByText(/出典：AI|AIによる提案|AIの応答を取得できなかったため/)).toHaveCount(0);
         await expect(main.getByText(text, { exact: true })).toHaveCount(0);
         await expect(main.getByText(translationText, { exact: true })).toHaveCount(0);
       }

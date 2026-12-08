@@ -63,7 +63,7 @@ function Owned({ auth }: { auth: ReturnType<typeof useAuthUser> }) {
     <button onClick={() => favorites.handleRemoveFavoriteAffirmation("same")}>delete</button>
     <button onClick={garden.handleWalk}>walk</button>
     <button onClick={ai.handleGenerateAffirmation}>generate</button>
-    <DataExportButton /><LogoutButton userId={auth.userId!} /><GentleTranslatorCard translationEnabled /><ThreeGoodThingsCard /><BloomGraph userId={auth.userId!} refreshKey={0} />
+    <DataExportButton /><LogoutButton userId={auth.userId!} userEmail={auth.userEmail} /><GentleTranslatorCard translationEnabled /><ThreeGoodThingsCard /><BloomGraph userId={auth.userId!} refreshKey={0} />
   </>;
 }
 function Boundary() {
@@ -230,12 +230,16 @@ describe("dashboard authentication boundary (mock only)", () => {
   it("old logout verification cannot sign out B or clear either owner's cache", async () => {
     render(<Boundary />); await flush();
     localStorage.setItem("favoriteAffirmations:A", '["A cache"]');
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     const checking = deferred<unknown>(); mocks.getUser.mockReturnValueOnce(checking.promise);
-    await click("👋 ログアウト"); await change("B");
+    await click("👋 ログアウト");
+    expect(confirm).toHaveBeenCalledExactlyOnceWith("a@example.com\nログアウトしますか？");
+    await change("B");
     await act(async () => checking.resolve({ data: { user: { id: "A" } }, error: null }));
     expect(mocks.signOut).not.toHaveBeenCalled();
     expect(localStorage.getItem("favoriteAffirmations:A")).toBe('["A cache"]');
     await click("👋 ログアウト"); expect(mocks.signOut).toHaveBeenCalledOnce();
+    expect(confirm).toHaveBeenLastCalledWith("ログアウトしますか？");
     expect(localStorage.getItem("favoriteAffirmations:A")).toBe('["A cache"]');
     expect(localStorage.getItem("favoriteAffirmations:B")).toBeNull();
   });

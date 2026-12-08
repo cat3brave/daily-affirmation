@@ -171,7 +171,7 @@ describe("AffirmationSection", () => {
     expect(screen.getByRole("button", { name: "言葉を受け取る" })).toBeEnabled();
   });
 
-  it("外部AI案内を生成ボタンへ関連付ける", () => {
+  it("有効モードで案内と参照を表示しない", () => {
     render(
       <AffirmationSection affirmationEnabled resultStatus="success"
         isLoading={false}
@@ -184,13 +184,8 @@ describe("AffirmationSection", () => {
       />,
     );
 
-    const guidance = screen.getByText(
-      "この機能は外部AI（Google Gemini）を利用します。",
-    );
-    expect(screen.getByRole("button", { name: "言葉を受け取る" })).toHaveAttribute(
-      "aria-describedby",
-      guidance.id,
-    );
+    expect(screen.queryByText(/この機能は外部AI/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "言葉を受け取る" })).not.toHaveAttribute("aria-describedby");
   });
 
   it("生成成功後にアファメーションと有効なお気に入りボタンを表示する", () => {
@@ -284,8 +279,8 @@ it.each(["success", "fallback", "timed_out"] as const)("%sの表示元を文章�
     handleClick={vi.fn()} handleFavoriteAffirmation={vi.fn()} isFavoriteDisabled={false} />);
   const result = screen.getByRole("status");
   expect(result).toHaveTextContent("同じ文章");
-  expect(result).toHaveTextContent(status === "success" ? "AIによる提案（見方の一例）" : "用意した言葉");
-  expect(result).not.toHaveTextContent(status === "success" ? "用意した言葉" : "AIによる提案");
+  expect(result).toHaveTextContent(status === "success" ? "出典：AI" : "用意した言葉");
+  expect(result).not.toHaveTextContent(status === "success" ? "用意した言葉" : "出典：AI");
   if (status === "fallback") expect(result).toHaveTextContent("もう一度試せます。");
 });
 

@@ -15,13 +15,14 @@ test("未認証dashboardはJavaScript実行前のHTTPでloginへ戻る", async (
 test("認証後は再読み込みと公開ルートでdashboardを表示し、ログアウト後は保護する", async ({ page }) => {
   await loginToDashboard(page);
   await page.reload();
-  await expect(page.getByText("e2e-user さん🌷")).toBeVisible();
+  await expect(page.getByRole("button", { name: "👋 ログアウト", exact: true })).toBeVisible();
   await expect(page.getByText("ログイン情報を確認しています...")).toHaveCount(0);
   for (const path of ["/", "/login"]) {
     const response = await page.request.get(path, { maxRedirects: 0 });
     expect(response.status()).toBe(307);
     expect(new URL(response.headers().location, response.url()).pathname).toBe("/dashboard");
   }
+  page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "👋 ログアウト", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
   const response = await page.request.get("/dashboard", { maxRedirects: 0 });

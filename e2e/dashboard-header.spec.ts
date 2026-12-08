@@ -1,22 +1,22 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { loginToDashboard, stubExternalServices } from "./support/supabaseMock";
 
-async function expectHeaderLayout(page: Page, user: Locator) {
+async function expectHeaderLayout(page: Page, logout: Locator) {
   const header = page.locator("header");
   const content = page.locator("#main-content");
-  await expect(user).toBeVisible();
-  await expect(header.getByRole("link", { name: "プライバシーとデータ" })).toHaveAttribute("href", "/privacy");
+  await expect(logout).toBeVisible();
+  await expect(header.getByRole("link", { name: "プライバシーとデータ" })).toHaveCount(0);
   await expect(header.getByRole("button", { name: "👋 ログアウト" })).toBeVisible();
   await expect(page.getByRole("button", { name: "データを書き出す" })).toHaveCount(0);
   await expect(page.getByText("Supabaseへ保存済みのデータのみ")).toHaveCount(0);
   await expect.poll(async () => {
-    const [headerBox, contentBox, userBox] = await Promise.all([
-      header.boundingBox(), content.boundingBox(), user.boundingBox(),
+    const [headerBox, contentBox, logoutBox] = await Promise.all([
+      header.boundingBox(), content.boundingBox(), logout.boundingBox(),
     ]);
-    if (!headerBox || !contentBox || !userBox) return false;
+    if (!headerBox || !contentBox || !logoutBox) return false;
     return headerBox.y + headerBox.height + 16 <= contentBox.y &&
-      userBox.y >= headerBox.y && userBox.y + userBox.height <= headerBox.y + headerBox.height &&
-      userBox.x >= headerBox.x && userBox.x + userBox.width <= headerBox.x + headerBox.width;
+      logoutBox.y >= headerBox.y && logoutBox.y + logoutBox.height <= headerBox.y + headerBox.height &&
+      logoutBox.x >= headerBox.x && logoutBox.x + logoutBox.width <= headerBox.x + headerBox.width;
   }).toBe(true);
   await expect.poll(() => header.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   const controls = header.locator("a, button");
@@ -41,7 +41,7 @@ async function expectHeaderLayout(page: Page, user: Locator) {
 
 for (const width of [320, 390, 1280]) {
   for (const enlargedText of [false, true]) {
-    test(`${width}x720・文字拡大${enlargedText}で長いユーザー名と本文が重ならない`, async ({ page }) => {
+    test(`${width}x720・文字拡大${enlargedText}でヘッダーと本文が重ならず、長いメールを確認だけに表示する`, async ({ page }) => {
       await page.setViewportSize({ width, height: 720 });
       await stubExternalServices(page);
       const flowerRequests: string[] = [];
@@ -51,18 +51,24 @@ for (const width of [320, 390, 1280]) {
       const mock = await loginToDashboard(page);
       const name = "long-user-name-".repeat(20);
       await mock.changeAuthUser(name);
-      const user = page.locator("header").getByText(`${name} さん🌷`, { exact: true });
-      await expect(user).toBeVisible();
+      const logout = page.getByRole("button", { name: "👋 ログアウト" });
+      await expect(page.locator("header")).not.toContainText(name);
+      await expect(logout).toBeVisible();
       if (enlargedText) {
         await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
       }
-      await expectHeaderLayout(page, user);
+      await expectHeaderLayout(page, logout);
       await page.screenshot({ path: `/tmp/dashboard-header-${width}-${enlargedText ? "200" : "100"}.png`, fullPage: true });
-      const privacy = page.getByRole("link", { name: "プライバシーとデータ" });
-      await privacy.focus();
+      await page.getByRole("button", { name: /鳥の目線になる/ }).focus();
       await page.keyboard.press("Tab");
-      const logout = page.getByRole("button", { name: "👋 ログアウト" });
       await expect(logout).toBeFocused();
+      const confirmation = page.waitForEvent("dialog").then(async dialog => {
+        const message = dialog.message();
+        await dialog.dismiss();
+        return message;
+      });
+      await page.keyboard.press("Enter");
+      expect(await confirmation).toBe(`${name}@example.com\nログアウトしますか？`);
       await expect(logout).toHaveCSS("outline-style", "solid");
       const toggle = page.getByRole("button", { name: /鳥の目線になる|地上に戻る/ });
       const entry = page.getByRole("button", { name: "よかったことを記録する" });
@@ -91,11 +97,11 @@ for (const width of [320, 390, 1280]) {
       await page.keyboard.press("Space");
       await expect(toggle).toBeFocused();
       await expect(entry).toBeVisible();
-      await expectHeaderLayout(page, user);
+      await expectHeaderLayout(page, logout);
       for (const tab of ["ワーク", "お守り"]) {
         await toggle.click();
         await page.getByRole("tab", { name: tab, exact: true }).click();
-        await expectHeaderLayout(page, user);
+        await expectHeaderLayout(page, logout);
         await page.getByRole("tab", { name: "ホーム", exact: true }).click();
         await expect(toggle).toHaveAttribute("aria-pressed", "false");
         await expect(entry).toBeVisible();
