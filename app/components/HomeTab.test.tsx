@@ -11,7 +11,7 @@ import HomeTab from "./HomeTab";
 
 afterEach(cleanup);
 
-function renderHomeTab(setShowTada = vi.fn(), onRecordGoodThings = vi.fn()) {
+function renderHomeTab(onRecordGoodThings = vi.fn()) {
   render(
     <HomeTab
       affirmationEnabled
@@ -30,7 +30,6 @@ function renderHomeTab(setShowTada = vi.fn(), onRecordGoodThings = vi.fn()) {
       favoriteLoadError=""
       isReloadingFavorites={false}
       reloadFavoriteAffirmations={vi.fn()}
-      setShowTada={setShowTada}
     />,
   );
 }
@@ -38,14 +37,14 @@ function renderHomeTab(setShowTada = vi.fn(), onRecordGoodThings = vi.fn()) {
 describe("HomeTab", () => {
   it("穏やかな補足付きの入口から記録へ進める", () => {
     const onRecordGoodThings = vi.fn();
-    renderHomeTab(vi.fn(), onRecordGoodThings);
+    renderHomeTab(onRecordGoodThings);
     const entry = screen.getByRole("button", { name: "よかったことを記録する" });
     expect(entry).toHaveAccessibleDescription("1つでも大丈夫。今日の小さなことを残せます");
     fireEvent.click(entry);
     expect(onRecordGoodThings).toHaveBeenCalledOnce();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
-  it("主要な子セクションと有効な失敗の告白ボタンを表示する", () => {
+  it("主要な子セクションだけを表示する", () => {
     renderHomeTab();
 
     expect(screen.getByRole("region", { name: "今日の言葉" })).toHaveAttribute("data-source", "none");
@@ -53,24 +52,6 @@ describe("HomeTab", () => {
       screen.getByRole("region", { name: "お気に入りの言葉" }),
     ).toBeInTheDocument();
 
-    const button = screen.getByRole("button", {
-      name: "今日、ちょっと失敗しちゃった...",
-    });
-    expect(button).toBeEnabled();
-    expect(button).toHaveAttribute("type", "button");
-  });
-
-  it("失敗の告白ボタンを押すとsetShowTadaへtrueを1回渡す", () => {
-    const setShowTada = vi.fn();
-    renderHomeTab(setShowTada);
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "今日、ちょっと失敗しちゃった...",
-      }),
-    );
-
-    expect(setShowTada).toHaveBeenCalledOnce();
-    expect(setShowTada).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole("button", { name: /失敗しちゃった/ })).not.toBeInTheDocument();
   });
 });

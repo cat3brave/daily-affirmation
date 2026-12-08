@@ -14,7 +14,7 @@ const logoutErrorMessage =
 const logoutDraftConfirmation =
   "ログアウトすると、この端末の未保存の下書きが削除されます。ログアウトしますか？";
 
-export default function LogoutButton({ userId }: { userId: string }) {
+export default function LogoutButton({ userId, userEmail }: { userId: string; userEmail?: string | null }) {
   const { capture, auth } = useDashboardOperation(userId);
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -31,10 +31,10 @@ export default function LogoutButton({ userId }: { userId: string }) {
     if (isLoggingOutRef.current) return;
     isLoggingOutRef.current = true;
 
-    if (
-      hasUnsavedThreeGoodThingsDraft(userId) &&
-      !window.confirm(logoutDraftConfirmation)
-    ) {
+    const question = hasUnsavedThreeGoodThingsDraft(userId)
+      ? logoutDraftConfirmation
+      : "ログアウトしますか？";
+    if (!window.confirm(userEmail ? `${userEmail}\n${question}` : question)) {
       isLoggingOutRef.current = false;
       return;
     }

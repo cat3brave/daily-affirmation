@@ -88,9 +88,7 @@ test("320 CSS pxで全ダッシュボード画面と固定タブがリフロー�
   const amuletTab = page.getByRole("tab", { name: "お守り", exact: true });
 
   await expectInsideViewport(page.getByRole("button", { name: "よかったことを記録する" }));
-  await expectInsideViewport(
-    page.getByRole("button", { name: "今日、ちょっと失敗しちゃった..." }),
-  );
+  await expect(page.getByRole("button", { name: "今日、ちょっと失敗しちゃった..." })).toHaveCount(0);
   for (const tab of [homeTab, workTab, amuletTab]) {
     await expectInsideViewport(tab);
   }
@@ -126,7 +124,9 @@ test("320 CSS pxで全ダッシュボード画面と固定タブがリフロー�
 
   await amuletTab.click();
   await expectInsideViewport(page.getByText("失敗の救急箱"));
-  await page.getByRole("button", { name: "今日、失敗しちゃった！" }).click();
+  const open = page.getByRole("button", { name: "今日、失敗しちゃった！" });
+  await expectInsideViewport(open);
+  await open.click();
   const dialog = page.getByRole("dialog", { name: "Ta-Da!" });
   await expectInsideViewport(dialog);
   await expectInsideViewport(

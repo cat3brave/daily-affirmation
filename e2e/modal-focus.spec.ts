@@ -58,17 +58,17 @@ for (const viewport of viewports) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport });
 
-    test("ホームとお守りから開き、フォーカスを閉じるボタン内に保つ", async ({
+    test("お守りから開き、フォーカスを閉じるボタン内に保つ", async ({
       page,
     }) => {
       const supabaseMock = await loginToDashboard(page);
-      const homeOpenButton = page.getByRole("button", {
-        name: "今日、ちょっと失敗しちゃった...",
+      await page.getByRole("tab", { name: "お守り", exact: true }).click();
+      const openButton = page.getByRole("button", {
+        name: "今日、失敗しちゃった！",
       });
       const homeTab = page.getByRole("tab", { name: "ホーム", exact: true });
-      const amuletTab = page.getByRole("tab", { name: "お守り", exact: true });
 
-      await homeOpenButton.click();
+      await openButton.click();
       let dialog = page.getByRole("dialog", { name: "Ta-Da!" });
       let closeButton = dialog.getByRole("button", { name: "ありがとう!🌟" });
       await expectFocusTrapped(page, closeButton);
@@ -86,25 +86,21 @@ for (const viewport of viewports) {
 
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
-      await expect(homeOpenButton).toBeFocused();
+      await expect(openButton).toBeFocused();
 
-      await amuletTab.click();
-      const amuletOpenButton = page.getByRole("button", {
-        name: "今日、失敗しちゃった！",
-      });
-      await amuletOpenButton.click();
+      await openButton.click();
       dialog = page.getByRole("dialog", { name: "Ta-Da!" });
       closeButton = dialog.getByRole("button", { name: "ありがとう!🌟" });
       await expectFocusTrapped(page, closeButton);
       await closeButton.click();
       await expect(dialog).toBeHidden();
-      await expect(amuletOpenButton).toBeFocused();
+      await expect(openButton).toBeFocused();
 
-      await amuletOpenButton.click();
+      await openButton.click();
       dialog = page.getByRole("dialog", { name: "Ta-Da!" });
       await dialog.locator("..").click({ position: { x: 2, y: 2 } });
       await expect(dialog).toBeHidden();
-      await expect(amuletOpenButton).toBeFocused();
+      await expect(openButton).toBeFocused();
 
       expectSafeAuthenticatedRequests(supabaseMock);
     });
@@ -112,7 +108,8 @@ for (const viewport of viewports) {
     test("forced-colorsでも境界とフォーカスを識別できる", async ({ page }) => {
       await page.emulateMedia({ forcedColors: "active" });
       const supabaseMock = await loginToDashboard(page);
-      await page.getByRole("button", { name: "今日、ちょっと失敗しちゃった..." }).click();
+      await page.getByRole("tab", { name: "お守り", exact: true }).click();
+      await page.getByRole("button", { name: "今日、失敗しちゃった！" }).click();
       const dialog = page.getByRole("dialog", { name: "Ta-Da!" });
       const closeButton = dialog.getByRole("button", { name: "ありがとう!🌟" });
 
@@ -138,8 +135,9 @@ for (const viewport of viewports) {
     test("reduced-motionでもフォーカスをダイアログ内に保つ", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       const supabaseMock = await loginToDashboard(page);
+      await page.getByRole("tab", { name: "お守り", exact: true }).click();
       const openButton = page.getByRole("button", {
-        name: "今日、ちょっと失敗しちゃった...",
+        name: "今日、失敗しちゃった！",
       });
       await openButton.click();
       const dialog = page.getByRole("dialog", { name: "Ta-Da!" });

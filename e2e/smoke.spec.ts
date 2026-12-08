@@ -27,7 +27,7 @@ test("affirmation guidance and Server Action result match the configured mode", 
   });
   await expect(button).toHaveAccessibleDescription(preparedMode
     ? "現在は、お守り言葉をもとに用意した言葉を表示します。"
-    : "この機能は外部AI（Google Gemini）を利用します。");
+    : "");
   await button.click();
   const result = page.getByRole("status").filter({ hasText: "用意した言葉" });
   await expect(result).toBeVisible();
@@ -50,16 +50,16 @@ test("login succeeds and authenticated dashboard tabs can be navigated", async (
   page,
 }) => {
   const supabaseMock = await loginToDashboard(page);
-  await expect(page.getByText("e2e-user さん🌷")).toBeVisible();
+  await expect(page.getByRole("button", { name: "👋 ログアウト", exact: true })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "言葉を受け取る" }),
   ).toBeVisible();
   await expect(
     page.getByText("この機能は外部AI（Google Gemini）を利用します。"),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "言葉を受け取る" }),
-  ).toHaveAttribute("aria-describedby", "affirmation-ai-guidance");
+  ).not.toHaveAttribute("aria-describedby");
   await expect(page.getByRole("button", { name: "よかったことを記録する" })).toBeVisible();
 
   await page.getByRole("tab", { name: /ワーク/ }).click();

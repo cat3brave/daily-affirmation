@@ -148,7 +148,6 @@ function OwnedDashboard({ auth, affirmationEnabled, translationEnabled }: {
                       handleRemoveFavoriteAffirmation={
                         handleRemoveFavoriteAffirmation
                       }
-                      setShowTada={setShowTada}
                     />
                   )}
                   {id === "work" && currentTab === id && (

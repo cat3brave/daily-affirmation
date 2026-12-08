@@ -22,7 +22,6 @@ type HomeTabProps = {
   favoriteLoadError: string;
   isReloadingFavorites: boolean;
   reloadFavoriteAffirmations: () => void;
-  setShowTada: (value: boolean) => void;
 };
 
 export default function HomeTab({
@@ -44,7 +43,6 @@ export default function HomeTab({
   favoriteLoadError,
   isReloadingFavorites,
   reloadFavoriteAffirmations,
-  setShowTada,
 }: HomeTabProps) {
   return (
     <div className="w-full flex flex-col items-center">
@@ -80,17 +78,6 @@ export default function HomeTab({
         onReload={reloadFavoriteAffirmations}
         handleRemoveFavoriteAffirmation={handleRemoveFavoriteAffirmation}
       />
-
-      {/* 5. 失敗の告白ボタン */}
-      <div className="mt-8 mb-4">
-        <button
-          type="button"
-          onClick={() => setShowTada(true)}
-          className="inline-flex min-h-6 items-center text-sm text-sky-500/60 hover:text-sky-500 transition-colors decoration-sky-300/50 underline underline-offset-4"
-        >
-          今日、ちょっと失敗しちゃった...
-        </button>
-      </div>
     </div>
   );
 }

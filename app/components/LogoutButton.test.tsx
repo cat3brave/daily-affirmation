@@ -76,6 +76,7 @@ function configureLogoutMock() {
 }
 
 beforeEach(() => {
+  vi.spyOn(window, "confirm").mockReturnValue(true);
   configureLogoutMock();
   window.localStorage.clear();
 });
@@ -188,7 +189,7 @@ describe("LogoutButton", () => {
     expect(logoutMocks.refresh).toHaveBeenCalled();
   });
 
-  it("下書きがある場合だけ確認し、キャンセル時は何も変更しない", () => {
+  it("下書きがある場合は削除を確認し、キャンセル時は何も変更しない", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     const favoriteKey = getFavoriteAffirmationsStorageKey("current-user");
     const draftKey = getThreeGoodThingsDraftKey("current-user");
@@ -196,14 +197,29 @@ describe("LogoutButton", () => {
     localStorage.setItem(draftKey, JSON.stringify({ things: ["利用者の下書き", "", ""] }));
     render(<LogoutButton userId="current-user" />);
     fireEvent.click(screen.getByRole("button"));
-    expect(confirm).toHaveBeenCalledWith("ログアウトすると、この端末の未保存の下書きが削除されます。ログアウトしますか？");
+    expect(confirm).toHaveBeenCalledExactlyOnceWith("ログアウトすると、この端末の未保存の下書きが削除されます。ログアウトしますか？");
     expect(logoutMocks.signOut).not.toHaveBeenCalled();
     expect(localStorage.getItem(favoriteKey)).toBe('["お気に入り"]');
     expect(localStorage.getItem(draftKey)).toContain("利用者の下書き");
     expect(logoutMocks.push).not.toHaveBeenCalled();
   });
 
-  it("下書きがなければ確認せず、成功後に消去してから遷移する", async () => {
+  it("下書きがなくても確認し、メール未取得時に以前のアドレスを使わない", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const { rerender } = render(<LogoutButton userId="current-user" userEmail="owner@example.test" />);
+    const favoriteKey = getFavoriteAffirmationsStorageKey("current-user");
+    localStorage.setItem(favoriteKey, "saved");
+    fireEvent.click(screen.getByRole("button"));
+    expect(confirm).toHaveBeenCalledExactlyOnceWith("owner@example.test\nログアウトしますか？");
+    rerender(<LogoutButton userId="current-user" userEmail={null} />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(confirm).toHaveBeenLastCalledWith("ログアウトしますか？");
+    expect(logoutMocks.signOut).not.toHaveBeenCalled();
+    expect(localStorage.getItem(favoriteKey)).toBe("saved");
+  });
+
+  it("下書きがなければ通常の確認を表示し、成功後に消去してから遷移する", async () => {
     const confirm = vi.spyOn(window, "confirm");
     const currentKeys = [getFavoriteAffirmationsStorageKey("current-user"), getThreeGoodThingsDraftKey("current-user")];
     const otherKeys = [getFavoriteAffirmationsStorageKey("other-user"), getThreeGoodThingsDraftKey("other-user")];
@@ -215,7 +231,7 @@ describe("LogoutButton", () => {
     render(<LogoutButton userId="current-user" />);
     fireEvent.click(screen.getByRole("button"));
     await screen.findByRole("button", { name: "👋 ログアウト" });
-    expect(confirm).not.toHaveBeenCalled();
+    expect(confirm).toHaveBeenCalledExactlyOnceWith("ログアウトしますか？");
     expect(otherKeys.map((key) => localStorage.getItem(key))).toEqual(["saved", "saved"]);
     expect(logoutMocks.push).toHaveBeenCalledWith("/login");
   });

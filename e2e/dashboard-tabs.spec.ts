@@ -146,8 +146,9 @@ for (const viewport of viewports) {
     }) => {
       const supabaseMock = await loginToDashboard(page);
       const tablist = page.getByRole("tablist", { name: "ダッシュボード" });
+      await page.getByRole("tab", { name: "お守り", exact: true }).click();
       await page
-        .getByRole("button", { name: "今日、ちょっと失敗しちゃった..." })
+        .getByRole("button", { name: "今日、失敗しちゃった！" })
         .click();
       await expect(page.getByRole("dialog", { name: "Ta-Da!" })).toBeVisible();
       await expect(tablist.locator("xpath=ancestor::*[@inert]")).toHaveCount(1);

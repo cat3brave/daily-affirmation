@@ -56,7 +56,7 @@ test("ログイン、OAuth callback、dashboard保護を維持する", async ({
   request,
 }) => {
   await loginToDashboard(page);
-  await expect(page.getByText("e2e-user さん🌷")).toBeVisible();
+  await expect(page.getByRole("button", { name: "👋 ログアウト", exact: true })).toBeVisible();
 
   await context.clearCookies();
   const protectedDashboard = await request.get("/dashboard", {
