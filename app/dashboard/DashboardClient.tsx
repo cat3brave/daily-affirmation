@@ -114,6 +114,12 @@ function OwnedDashboard({ auth, affirmationEnabled, translationEnabled }: {
 
         {!isBirdView && <FloatingCloudLayer floatingClouds={floatingClouds} />}
 
+        <BottomTabBar currentTab={currentTab} setCurrentTab={(tab) => {
+          goodThingsRequested.current = false;
+          setIsBirdView(false);
+          setCurrentTab(tab);
+        }} />
+
         <div id="main-content" tabIndex={-1} className="relative mt-6 w-full max-w-lg">
           {dashboardTabs.map(({ id }) => (
             <div
@@ -165,12 +171,6 @@ function OwnedDashboard({ auth, affirmationEnabled, translationEnabled }: {
             </div>
           ))}
         </div>
-
-        <BottomTabBar currentTab={currentTab} setCurrentTab={(tab) => {
-          goodThingsRequested.current = false;
-          setIsBirdView(false);
-          setCurrentTab(tab);
-        }} />
       </div>
 
       <TadaModal

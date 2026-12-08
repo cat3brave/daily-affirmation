@@ -121,7 +121,7 @@ for (const viewport of viewports) {
         "dashboard-tab-work",
       );
       await page.keyboard.press("Tab");
-      await expect(amulet).not.toBeFocused();
+      await expect(panel.getByRole("link", { name: "深呼吸ガイドへ" })).toBeFocused();
       await page.keyboard.press("Shift+Tab");
       await expect(work).toBeFocused();
 
