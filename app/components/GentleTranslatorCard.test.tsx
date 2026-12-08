@@ -88,7 +88,11 @@ describe("GentleTranslatorCard", () => {
     translatorMocks.translateHarshVoice.mockReturnValueOnce(pending.promise);
     const { rerender } = render(<GentleTranslatorCard translationEnabled={false} />);
     const textbox = screen.getByRole("textbox", { name: "自分に向けた厳しい言葉" });
-    expect(textbox).toHaveAccessibleDescription(/現在は定型文で運用しています/);
+    expect(textbox).toHaveAccessibleDescription("0 / 300文字");
+    expect(textbox).toHaveAttribute("aria-describedby", "gentle-translator-character-count");
+    expect(getTranslateButton()).not.toHaveAttribute("aria-describedby");
+    expect(screen.queryByText(/あらかじめ用意した言葉を表示します/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/現在は定型文で運用しています/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Google Gemini APIへ送信/)).not.toBeInTheDocument();
 
     fireEvent.change(textbox, { target: { value: "少し失敗した" } });

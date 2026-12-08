@@ -17,11 +17,6 @@ export default function AndBalanceCard() {
       <p className="text-sky-800/80 font-bold mb-2 tracking-wide text-center">
         ⚖️ 「そして」の天秤
       </p>
-      <p className="text-sky-700/60 text-xs mb-6 text-center leading-relaxed">
-        極端な思考を無理に消さなくて大丈夫です。
-        <br />
-        「そして」と、もう一つの小さな事実を足してみましょう。
-      </p>
       <div className="w-full flex flex-col gap-3 mb-6">
         <div className="flex flex-col gap-1">
           <label
@@ -62,7 +57,7 @@ export default function AndBalanceCard() {
               setRightFact(e.target.value);
               setIsBalanced(false);
             }}
-            placeholder="例: でも、温かいお茶は飲めた"
+            placeholder="例: 温かいお茶は飲めた"
             className="w-full px-4 py-3 rounded-2xl border border-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 bg-white/80 text-sky-800 text-sm shadow-inner"
           />
         </div>

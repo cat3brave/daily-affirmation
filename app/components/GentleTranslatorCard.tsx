@@ -64,26 +64,22 @@ export default function GentleTranslatorCard({ translationEnabled }: { translati
       <p className="text-sky-800/80 font-bold mb-2 tracking-wide text-center">
         🗣️➡️🕊️ 優しい翻訳機
       </p>
-      <p className="text-sky-700/60 text-xs mb-4 text-center leading-relaxed">
-        {translationEnabled
-          ? "入力された内容をもとに、自分を責めすぎない見方の一例を提案します。"
-          : "自分を責めすぎない見方の一例として、あらかじめ用意した言葉を表示します。"}
-      </p>
-      <p
-        id="gentle-translator-guidance"
-        className="w-full bg-sky-50/80 border border-sky-100 text-sky-700/70 text-xs leading-relaxed rounded-2xl px-2 sm:px-4 py-3 mb-4"
-      >
-        {translationEnabled
-          ? "入力した文章はGoogle Gemini APIへ送信されます。"
-          : "現在は定型文で運用しています。入力内容にかかわらず、表示する言葉は同じです。"}
-        個人情報・連絡先・医療情報など、機微な情報は入力しないでください。
-      </p>
+      {translationEnabled && (
+        <p
+          id="gentle-translator-guidance"
+          className="w-full bg-sky-50/80 border border-sky-100 text-sky-700/70 text-xs leading-relaxed rounded-2xl px-2 sm:px-4 py-3 mb-4"
+        >
+          入力した文章はGoogle Gemini APIへ送信されます。個人情報・連絡先・医療情報など、機微な情報は入力しないでください。
+        </p>
+      )}
       <label htmlFor="harsh-voice-input" className="sr-only">
         {translationEnabled ? "優しい言葉に翻訳したい自分への厳しい声" : "自分に向けた厳しい言葉"}
       </label>
       <textarea
         id="harsh-voice-input"
-        aria-describedby="gentle-translator-guidance gentle-translator-character-count"
+        aria-describedby={translationEnabled
+          ? "gentle-translator-guidance gentle-translator-character-count"
+          : "gentle-translator-character-count"}
         value={harshVoice}
         onChange={(e) => {
           setHarshVoice(e.target.value);
@@ -111,7 +107,7 @@ export default function GentleTranslatorCard({ translationEnabled }: { translati
         onClick={handleTranslate}
         disabled={!harshVoice.trim()}
         aria-disabled={isTranslating}
-        aria-describedby="gentle-translator-guidance"
+        aria-describedby={translationEnabled ? "gentle-translator-guidance" : undefined}
         className="px-2 sm:px-6 py-4 bg-sky-400 hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:cursor-not-allowed text-white rounded-2xl font-bold transition-colors shadow-sm w-full mb-4 tracking-widest"
       >
         {translationEnabled
