@@ -155,7 +155,7 @@ export default function BreathingCard({ headingRef }: { headingRef?: Ref<HTMLHea
             setPhase("idle");
             setCycleCount(0);
           }}
-          className="bg-gray-100 hover:bg-gray-200 text-gray-500 max-w-full scroll-mb-36 px-4 py-2 rounded-full font-bold transition-colors text-sm"
+          className="bg-gray-100 hover:bg-gray-200 text-gray-600 max-w-full scroll-mb-36 px-4 py-2 rounded-full font-bold transition-colors text-sm"
         >
           ストップ
         </button>

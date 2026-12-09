@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, type TestInfo } from "@playwright/test
 
 import { captureWork, expectWorkControl, expectWorkCopy } from "./workLayout";
 
-async function restartContrast(button: Locator) {
+async function buttonContrast(button: Locator) {
   return button.evaluate(async el => {
     const style = getComputedStyle(el);
     // Flush hover styling, then sample the settled transition.
@@ -14,7 +14,7 @@ async function restartContrast(button: Locator) {
       context.fillStyle = color;
       context.fillRect(0, 0, 1, 1);
       const [r, g, b, alpha] = context.getImageData(0, 0, 1, 1).data;
-      if (alpha !== 255) throw new Error("Expected opaque restart button colors");
+      if (alpha !== 255) throw new Error("Expected opaque button colors");
       const linear = [r, g, b].map(channel => {
         const value = channel / 255;
         return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
@@ -28,6 +28,18 @@ async function restartContrast(button: Locator) {
       ratio: (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05),
     };
   });
+}
+
+async function expectButtonContrast(page: Page, button: Locator, name: string, info?: TestInfo) {
+  await page.mouse.move(0, 0);
+  expect(await button.evaluate(el => el.matches(":hover"))).toBe(false);
+  const normal = await buttonContrast(button);
+  await button.hover();
+  expect(await button.evaluate(el => el.matches(":hover"))).toBe(true);
+  const hovered = await buttonContrast(button);
+  const measurement = JSON.stringify({ normal, hovered });
+  await info?.attach(name, { body: measurement, contentType: "application/json" });
+  expect(Math.min(normal.ratio, hovered.ratio), measurement).toBeGreaterThanOrEqual(4.5);
 }
 
 export async function checkBreathingRestart(page: Page, info?: TestInfo) {
@@ -110,15 +122,7 @@ export async function checkBreathingRestart(page: Page, info?: TestInfo) {
   await expectWorkCopy(card);
   await expectWorkControl(page, restart);
   await captureWork(page, info, "breathing-completed");
-  await page.mouse.move(0, 0);
-  expect(await restart.evaluate(el => el.matches(":hover"))).toBe(false);
-  const normal = await restartContrast(restart);
-  await restart.hover();
-  expect(await restart.evaluate(el => el.matches(":hover"))).toBe(true);
-  const hovered = await restartContrast(restart);
-  const measurement = JSON.stringify({ normal, hovered });
-  await info?.attach("restart-contrast", { body: measurement, contentType: "application/json" });
-  expect(Math.min(normal.ratio, hovered.ratio), measurement).toBeGreaterThanOrEqual(4.5);
+  await expectButtonContrast(page, restart, "restart-contrast", info);
   await restart.focus();
   await expect(restart).toBeFocused();
   await page.keyboard.press("Enter");
@@ -134,6 +138,8 @@ export async function checkBreathingRestart(page: Page, info?: TestInfo) {
   await expect(status).toHaveText("そのまま止めて...");
 
   const stop = card.getByRole("button", { name: "ストップ" });
+  await expectWorkControl(page, stop);
+  await expectButtonContrast(page, stop, "stop-contrast", info);
   await stop.focus();
   await page.keyboard.press("Space");
   await expect(status).toHaveText("準備ができたらスタート");
