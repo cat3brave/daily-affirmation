@@ -161,3 +161,32 @@ for (const width of [320, 1280]) {
     expectSafeAuthenticatedRequests(mock);
   });
 }
+
+for (const width of [320, 390]) {
+  test(`${width}pxで記録日のチェック印を見分けて詳細を開ける`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    const today = new Date().toLocaleDateString("sv-SE");
+    const mock = await loginToDashboard(page, {
+      three_good_things: [{ date: today, things1: "お茶がおいしかった" }],
+    });
+    if (width === 390) {
+      await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    }
+    await page.getByRole("button", { name: "よかったことを記録する" }).click();
+    const history = page.getByLabel("最近2週間の記録");
+    const recorded = history.getByRole("button", { name: `${today}、記録あり、詳細を開く` });
+    const empty = history.getByRole("button", { name: /記録なし/ }).first();
+    await expect(page.getByRole("heading", { name: /3つのよかったこと/ })).toBeFocused();
+    await expect(recorded.locator("span")).toHaveCSS("content", '"✓"', { pseudo: "after" });
+    await expect(empty).toBeDisabled();
+    await history.focus();
+    await page.keyboard.press("Tab");
+    await expect(recorded).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("listitem").filter({ hasText: "お茶がおいしかった" })).toBeVisible();
+    const selected = history.getByRole("button", { name: `${today}、記録あり、詳細を閉じる` });
+    await expect(selected.locator("span")).toHaveCSS("content", '"✓"', { pseudo: "after" });
+    await expect(empty.locator("span")).toHaveCSS("content", "none", { pseudo: "after" });
+    expectSafeAuthenticatedRequests(mock);
+  });
+}
