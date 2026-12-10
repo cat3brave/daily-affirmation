@@ -7,6 +7,17 @@ body {
   min-height: 100vh;
 }
 
+.good-thing-day[data-recorded="true"]::after {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #14532d;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .skip-link {
   position: fixed;
   top: 0.75rem;
@@ -88,6 +99,10 @@ body {
   [role="dialog"] button:focus {
     outline: 3px solid Highlight !important;
     outline-offset: 3px !important;
+  }
+
+  .good-thing-day[data-recorded="true"]::after {
+    color: HighlightText;
   }
 
   .bloom-day,
