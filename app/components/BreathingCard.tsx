@@ -91,7 +91,7 @@ export default function BreathingCard({ headingRef }: { headingRef?: Ref<HTMLHea
     inhale: "鼻から深く吸って...",
     hold: "そのまま止めて...",
     exhale: "口からゆっくり吐いて...",
-    completed: "お疲れ様でした。少し心は落ち着きましたか？",
+    completed: "ここまで。気持ちが変わらなくても大丈夫。",
   };
 
   return (

@@ -117,7 +117,17 @@ export async function checkBreathingRestart(page: Page, info?: TestInfo) {
     await expect(card.getByText("8", { exact: true })).toBeVisible();
     await countdown(8);
   }
-  await expect(status).toHaveText("お疲れ様でした。少し心は落ち着きましたか？");
+  await expect(status).toHaveText("ここまで。気持ちが変わらなくても大丈夫。");
+  await expectWorkControl(page, status);
+  expect(await status.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  if (page.viewportSize()!.width === 390) {
+    const lines = await status.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getClientRects().length;
+    });
+    expect(lines).toBeGreaterThan(1);
+  }
   const restart = card.getByRole("button", { name: "もう一度おこなう" });
   await expectWorkCopy(card);
   await expectWorkControl(page, restart);
