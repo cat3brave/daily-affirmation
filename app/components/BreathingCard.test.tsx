@@ -106,14 +106,16 @@ describe("BreathingCard", () => {
     render(<BreathingCard />);
 
     startBreathing();
-    await advanceTimers(48000);
+    await advanceTimers(47000);
+    expect(screen.queryByText("ここまで。気持ちが変わらなくても大丈夫。")).not.toBeInTheDocument();
+    await advanceTimers(1000);
 
     expect(screen.getByText("深呼吸のワークが完了しました🌿")).toBeInTheDocument();
     expect(
-      screen.getByText("お疲れ様でした。少し心は落ち着きましたか？"),
+      screen.getByText("ここまで。気持ちが変わらなくても大丈夫。"),
     ).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(
-      "お疲れ様でした。少し心は落ち着きましたか？",
+      "ここまで。気持ちが変わらなくても大丈夫。",
     );
     expect(
       screen.getByRole("button", { name: "もう一度おこなう" }),
@@ -138,7 +140,7 @@ describe("BreathingCard", () => {
       screen.getByRole("button", { name: "深呼吸をはじめる" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText("お疲れ様でした。少し心は落ち着きましたか？"),
+      screen.queryByText("ここまで。気持ちが変わらなくても大丈夫。"),
     ).not.toBeInTheDocument();
 
     startBreathing();
