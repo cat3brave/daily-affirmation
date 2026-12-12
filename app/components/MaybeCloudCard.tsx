@@ -39,7 +39,7 @@ export default function MaybeCloudCard({ handleFloatCloud }: Props) {
           type="button"
           onClick={onReleaseCloud}
           disabled={!maybeInput.trim()}
-          className="px-5 py-3 bg-sky-400 hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-bold transition-colors shadow-sm whitespace-nowrap"
+          className="px-5 py-3 bg-sky-700 enabled:hover:bg-sky-800 disabled:bg-sky-400 disabled:hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-bold transition-colors shadow-sm whitespace-nowrap"
         >
           放つ
         </button>

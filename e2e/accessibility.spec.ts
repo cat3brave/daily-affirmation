@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { expectButtonContrast } from "./support/buttonContrast";
 import type { Result } from "axe-core";
 import {
   expectSafeAuthenticatedRequests,
@@ -195,4 +196,19 @@ test("認証済みダッシュボードの各タブにWCAG A・AA違反がない
   await expectNoAccessibilityViolations(page, "ダッシュボードのお守りタブ");
 
   expectSafeAuthenticatedRequests(supabaseMock);
+});
+
+test("ワークで入力後の主要ボタンの文字を通常時もホバー時も読める", async ({ page }, info) => {
+  const mock = await loginToDashboard(page);
+  await page.getByRole("tab", { name: /ワーク/ }).click();
+  await expect(page.getByRole("region", { name: "心を整えるワーク" })).toHaveCSS("opacity", "1");
+  await page.getByLabel("空に放ちたい決めつけ").fill("失敗する");
+  await page.getByLabel("起きた事実・ネガティブな思考").fill("雨だった");
+  await page.getByLabel("並列する、もう一つの事実").fill("傘を持っていた");
+  for (const name of ["放つ", "天秤でバランスを取る"]) {
+    const button = page.getByRole("button", { name, exact: true });
+    await expect(button).toBeEnabled();
+    await expectButtonContrast(page, button, name, info);
+  }
+  expectSafeAuthenticatedRequests(mock);
 });
