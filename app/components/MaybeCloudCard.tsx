@@ -18,7 +18,7 @@ export default function MaybeCloudCard({ handleFloatCloud }: Props) {
       <p className="text-sky-800/80 font-bold mb-2 tracking-wide text-center">
         ☁️ 断定（決めつけ）を空に放つ ☁️
       </p>
-      <div className="flex w-full gap-2">
+      <div className="flex w-full flex-wrap gap-2">
         <label htmlFor="maybe-cloud-input" className="sr-only">
           空に放ちたい決めつけ
         </label>
@@ -33,13 +33,13 @@ export default function MaybeCloudCard({ handleFloatCloud }: Props) {
             }
           }}
           placeholder="例: 絶対に嫌われた..."
-          className="flex-1 px-4 py-3 rounded-2xl border border-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 bg-white/80 text-sky-800 text-sm shadow-inner"
+          className="min-w-0 flex-[1_1_8rem] px-4 py-3 rounded-2xl border border-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 bg-white/80 text-sky-800 text-sm shadow-inner"
         />
         <button
           type="button"
           onClick={onReleaseCloud}
           disabled={!maybeInput.trim()}
-          className="px-5 py-3 bg-sky-700 enabled:hover:bg-sky-800 disabled:bg-sky-400 disabled:hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-bold transition-colors shadow-sm whitespace-nowrap"
+          className="px-[min(1.25rem,15%)] py-3 bg-sky-700 enabled:hover:bg-sky-800 disabled:bg-sky-400 disabled:hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-bold transition-colors shadow-sm whitespace-nowrap"
         >
           放つ
         </button>
