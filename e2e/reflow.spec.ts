@@ -136,3 +136,29 @@ test("320 CSS pxで全ダッシュボード画面と固定タブがリフロー�
 
   expectSafeAuthenticatedRequests(supabaseMock);
 });
+
+test("320 CSS px・文字200%で決めつけを横スクロールせずに放てる", async ({
+  page,
+}) => {
+  const supabaseMock = await loginToDashboard(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  await page.getByRole("tab", { name: "ワーク", exact: true }).click();
+
+  const card = page.getByText(/断定（決めつけ）を空に放つ/).locator("..");
+  const input = card.getByRole("textbox", { name: "空に放ちたい決めつけ" });
+  const release = card.getByRole("button", { name: "放つ", exact: true });
+  await input.fill("絶対に失敗する");
+  await input.press("Tab");
+  await expectVisibleFocus(release);
+  for (const control of [card, input, release]) {
+    await expectInsideViewport(control);
+  }
+  await expectNoPageHorizontalScroll(page);
+
+  await release.click();
+  await expect(input).toHaveValue("");
+  await expect(release).toBeDisabled();
+  expectSafeAuthenticatedRequests(supabaseMock);
+});
